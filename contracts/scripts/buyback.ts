@@ -37,7 +37,7 @@ if (!d || !d.stakesBuyback || d.stakesBuyback === zeroAddress) {
   process.exit(0);
 }
 
-const transport = http(rpcFromEnv(), { retryCount: 3, retryDelay: 1000 });
+const transport = http(rpcFromEnv(), { retryCount: 5, retryDelay: 1500 });
 const pub = createPublicClient({ chain, transport });
 const routerAbi = parseAbi([
   "function WETH() view returns (address)",

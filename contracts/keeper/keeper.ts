@@ -135,17 +135,45 @@ async function readPosted(o: KeeperOptions, pairs: { hour: number; m: KeeperMark
     args: [m.key, BigInt(hour)] as const,
   }));
   const parse = (r: readonly [bigint, bigint | number, boolean]) => ({ finalAt: BigInt(r[1]), voided: r[2] });
-  if (o.publicClient.chain?.contracts?.multicall3) {
-    const out = await o.publicClient.multicall({ contracts: calls, allowFailure: false, batchSize: 4096 });
+  const multicallAddress = await findMulticall(o);
+  if (multicallAddress) {
+    // One request per 200 reads instead of one per read — keeps public RPCs from rate-limiting us.
+    const out = await withRetry(
+      () => o.publicClient.multicall({ contracts: calls, allowFailure: false, batchSize: 4096, multicallAddress }),
+      4,
+      2000,
+    );
     return (out as unknown as (readonly [bigint, bigint | number, boolean])[]).map(parse);
   }
+  // No Multicall3: small paced batches, each read retried with backoff on rate limits.
   const out: ReturnType<typeof parse>[] = [];
-  for (let i = 0; i < calls.length; i += 25) {
-    const part = await Promise.all(calls.slice(i, i + 25).map((c) => o.publicClient.readContract(c)));
+  for (let i = 0; i < calls.length; i += READ_BATCH) {
+    if (i > 0) await sleep(READ_PAUSE_MS);
+    const part = await Promise.all(
+      calls.slice(i, i + READ_BATCH).map((c) => withRetry(() => o.publicClient.readContract(c), 4, 1500)),
+    );
     out.push(...part.map((r) => parse(r as readonly [bigint, bigint | number, boolean])));
   }
   return out;
 }
+
+const READ_BATCH = 5;
+const READ_PAUSE_MS = 250;
+/** Multicall3's address is the same on nearly every EVM chain. */
+const MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11" as const;
+let multicallChecked: Promise<`0x${string}` | undefined> | undefined;
+
+/** The chain's Multicall3 if it has one: from the chain definition, or found on-chain at the usual address. */
+function findMulticall(o: KeeperOptions): Promise<`0x${string}` | undefined> {
+  const known = o.publicClient.chain?.contracts?.multicall3?.address;
+  if (known) return Promise.resolve(known);
+  multicallChecked ??= withRetry(() => o.publicClient.getCode({ address: MULTICALL3 }), 3, 1500)
+    .then((code) => (code && code !== "0x" ? MULTICALL3 : undefined))
+    .catch(() => undefined);
+  return multicallChecked;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function withRetry<T>(fn: () => Promise<T>, retries: number, delayMs: number): Promise<T> {
   let last: unknown;

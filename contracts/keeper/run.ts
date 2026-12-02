@@ -37,7 +37,8 @@ if (!deployment) {
 }
 
 const dryRun = process.env.DRY_RUN === "1";
-const transport = http(rpcFromEnv(), { retryCount: 3, retryDelay: 1000 });
+// Public RPCs rate-limit bursts; retry with growing waits (viem backs off exponentially from retryDelay).
+const transport = http(rpcFromEnv(), { retryCount: 5, retryDelay: 1500 });
 const publicClient = createPublicClient({ chain, transport }) as PublicClient;
 
 const key = process.env.KEEPER_PRIVATE_KEY?.trim();
