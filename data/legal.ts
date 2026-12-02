@@ -106,7 +106,7 @@ export const safetyPage = {
     {
       title: "The $STAKES contract address",
       body: [
-        "$STAKES has no official contract address on Elysium yet. It will be published on this site, and by @StockStakes, only when it is live.",
+        "$STAKES has no official contract address on Elysium yet. It will be published on this site, and by @ElyStakes, only when it is live.",
         "Treat any “$STAKES” address you see elsewhere before then as unofficial. Fees collect safely in the buyback contract until $STAKES can be bought on an Elysium DEX.",
       ],
     },

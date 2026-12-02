@@ -24,6 +24,6 @@ export const tokenPillars = [
   },
   {
     title: "Transparency",
-    body: "The official contract address is published here and on @StockStakes. Nowhere else.",
+    body: "The official contract address is published here and on @ElyStakes. Nowhere else.",
   },
 ] as const;

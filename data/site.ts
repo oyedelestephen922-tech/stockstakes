@@ -12,7 +12,7 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://stockstakes.fun",
   social: {
     // Set these when the accounts exist. Null links render as "coming soon".
-    x: "https://x.com/StockStakes" as string | null,
+    x: "https://x.com/ElyStakes" as string | null,
     telegram: null as string | null,
   },
 };
@@ -130,7 +130,7 @@ export const safety = {
     {
       key: "addresses",
       title: "No invented addresses",
-      body: "$STAKES has no official contract address on Elysium yet. Until one is published on this site and by @StockStakes, any address you are shown is fake.",
+      body: "$STAKES has no official contract address on Elysium yet. Until one is published on this site and by @ElyStakes, any address you are shown is fake.",
     },
   ],
 } as const;

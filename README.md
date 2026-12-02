@@ -98,7 +98,7 @@ Contract addresses are not env vars — they come from `lib/web3/deployment.ts`,
 
 ## Brand assets
 
-`brand/` holds ready-to-upload images for X (Twitter), where the account is still @StockStakes:
+`brand/` holds ready-to-upload images for X (Twitter), for @ElyStakes (images still carry the old StockStakes artwork):
 
 - `StockStakes-X-profile.png` — profile picture (2000×2000, fits the circle crop)
 - `StockStakes-X-banner.png` — header banner (3000×1000)

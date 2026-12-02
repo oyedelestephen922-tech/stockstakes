@@ -29,8 +29,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@StockStakes",
-    creator: "@StockStakes",
+    site: "@ElyStakes",
+    creator: "@ElyStakes",
     title: site.title,
     description: site.description,
   },
