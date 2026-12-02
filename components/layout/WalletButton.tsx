@@ -7,6 +7,7 @@ import { useWallet } from "@/providers/wallet-provider";
 import { Button } from "@/components/ui/Button";
 import { formatEth, shortAddress } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { COIN } from "@/lib/web3/chain";
 
 export function WalletButton({
   className,
@@ -49,7 +50,7 @@ export function WalletButton({
 
   const isDemo = session.kind === "demo";
   const addr = isDemo ? (compact ? "Demo" : "Demo wallet") : compact ? `${(session.address ?? "").slice(0, 6)}…` : shortAddress(session.address ?? "");
-  const bal = isDemo ? "No funds" : session.balanceEth === null ? "—" : `${formatEth(session.balanceEth, 4)} ETH`;
+  const bal = isDemo ? "No funds" : session.balanceEth === null ? "—" : `${formatEth(session.balanceEth, 4)} ${COIN}`;
 
   return (
     <div ref={ref} className={cn("relative", full && "w-full", className)}>

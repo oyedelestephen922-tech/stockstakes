@@ -1,9 +1,10 @@
-# Posts StockStakes' hourly prices on-chain (contracts/keeper/run.ts).
+# Posts ElyStakes' hourly prices on Elysium (contracts/keeper/run.ts), then pushes
+# protocol fees to the buyback contract and buys + burns $STAKES (contracts/scripts/buyback.ts).
 #
 # Setup (GitHub → Settings → Secrets and variables → Actions):
-#   Secret   KEEPER_PRIVATE_KEY   private key of the keeper wallet (fund it with ~0.01 ETH)
+#   Secret   KEEPER_PRIVATE_KEY   private key of the keeper wallet (fund it with ~0.1 HYPE on Elysium)
 #   Secret   RPC_URL              optional private RPC (e.g. Alchemy) — more reliable than the public one
-#   Variable CHAIN_ID             optional; 4663 (mainnet, default) or 46630 (testnet)
+#   Variable CHAIN_ID             optional; 99901 (Elysium mainnet, default)
 #
 # Schedules only run on the default branch (main). GitHub often starts them a few
 # minutes late; that's fine — the keeper back-fills any hour still within the 6h deadline.
@@ -49,5 +50,16 @@ jobs:
         env:
           KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
           RPC_URL: ${{ secrets.RPC_URL }}
-          CHAIN_ID: ${{ vars.CHAIN_ID || '4663' }}
+          CHAIN_ID: ${{ vars.CHAIN_ID || '99901' }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+
+      # Runs even if some prices were missing. Does nothing until $STAKES + a DEX are set.
+      - name: Buyback & burn
+        if: ${{ !cancelled() && !inputs.dry_run }}
+        continue-on-error: true
+        working-directory: contracts
+        run: node scripts/buyback.ts
+        env:
+          KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
+          RPC_URL: ${{ secrets.RPC_URL }}
+          CHAIN_ID: ${{ vars.CHAIN_ID || '99901' }}

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "StockStakes — Make Your Call. Put Your Stake Behind It.";
+export const alt = "ElyStakes — Make Your Call. Put Your Stake Behind It.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -42,7 +42,7 @@ export default function OpengraphImage() {
             <rect x="19.6" y="8.4" width="3.6" height="3.6" rx="0.6" fill="#d9b26a" transform="rotate(45 21.4 10.2)" />
           </svg>
           <div style={{ display: "flex", fontSize: 40, letterSpacing: -1.5 }}>
-            <span style={{ color: "#c9c5bc" }}>Stock</span>
+            <span style={{ color: "#c9c5bc" }}>Ely</span>
             <span style={{ fontWeight: 700 }}>Stakes</span>
           </div>
         </div>

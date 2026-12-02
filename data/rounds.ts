@@ -23,19 +23,21 @@ export const NEUTRAL_ROOM = 50;
 
 /** Starting call shown before the user changes anything (a mild YES lean). */
 export const defaultCalls: Record<string, { yes: number; stakeEth: number }> = Object.fromEntries(
-  markets.map((m) => [m.id, { yes: 60, stakeEth: 0.025 }]),
+  markets.map((m) => [m.id, { yes: 60, stakeEth: 0.5 }]),
 );
 
 /** Hero preview card (an example call, not a live position). */
 export const heroPreview = {
   marketId: "eth",
   yes: 72,
-  stakeEth: 0.025,
+  stakeEth: 0.5,
 };
 
-export const stakePresets = [0.005, 0.01, 0.025, 0.05, 0.1] as const;
+/** Stake presets, in HYPE. */
+export const stakePresets = [0.1, 0.25, 0.5, 1, 2] as const;
 
-export const stakeLimits = { min: 0.001, max: 10 } as const;
+/** Shown until the round contract is read; the contract's own limits win once live. */
+export const stakeLimits = { min: 0.01, max: 5 } as const;
 
 export function getCurrentRound(): Round {
   return currentRound;

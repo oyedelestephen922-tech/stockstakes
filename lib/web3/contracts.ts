@@ -8,7 +8,7 @@ import { deployment, targetChainId } from "./chain";
 export const contracts = {
   stakesRounds: deployment?.stakesRounds ?? null,
   stakesOracle: deployment?.stakesOracle ?? null,
-  stakesToken: (process.env.NEXT_PUBLIC_STAKES_TOKEN_ADDRESS || null) as string | null,
+  stakesBuyback: deployment?.stakesBuyback ?? null,
   chainId: targetChainId,
 };
 

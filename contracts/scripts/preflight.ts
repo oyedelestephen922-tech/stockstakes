@@ -3,11 +3,11 @@
  *
  * Confirms contracts/.env holds valid, distinct deployer and keeper keys,
  * that KEEPER_ADDRESS (if set) matches the keeper key, and shows each
- * wallet's ETH balance on Robinhood Chain.
+ * wallet's HYPE balance on Elysium.
  */
 import { createPublicClient, formatEther, getAddress, http, isAddress, type Address, type Hex } from "viem";
 import { privateKeyToAddress } from "viem/accounts";
-import { robinhood } from "viem/chains";
+import { elysium, rpcFromEnv } from "../config/chains.ts";
 
 try {
   process.loadEnvFile(new URL("../.env", import.meta.url));
@@ -16,8 +16,8 @@ try {
   process.exit(1);
 }
 
-const MIN_DEPLOYER = 3_000_000_000_000_000n; // 0.003 ETH
-const MIN_KEEPER = 2_000_000_000_000_000n; // 0.002 ETH
+const MIN_DEPLOYER = 50_000_000_000_000_000n; // 0.05 HYPE
+const MIN_KEEPER = 20_000_000_000_000_000n; // 0.02 HYPE
 let ok = true;
 const fail = (msg: string) => {
   ok = false;
@@ -63,23 +63,23 @@ for (const name of ["GUARDIAN_ADDRESS", "OWNER_ADDRESS"]) {
   }
 }
 
-const client = createPublicClient({ chain: robinhood, transport: http(process.env.ROBINHOOD_RPC_URL || undefined) });
+const client = createPublicClient({ chain: elysium, transport: http(rpcFromEnv()) });
 try {
   const chainId = await client.getChainId();
-  console.log(`✓ RPC reachable — chain ${chainId} (${robinhood.name})`);
+  console.log(`✓ RPC reachable — chain ${chainId} (${elysium.name})`);
   for (const [label, addr, min] of [
     ["Deployer", deployer, MIN_DEPLOYER],
     ["Keeper", keeper, MIN_KEEPER],
   ] as const) {
     if (!addr) continue;
     const bal = await client.getBalance({ address: addr });
-    const line = `${label} balance on Robinhood Chain: ${formatEther(bal)} ETH`;
+    const line = `${label} balance on Elysium: ${formatEther(bal)} HYPE`;
     if (bal >= min) console.log(`✓ ${line}`);
-    else if (label === "Deployer") fail(`${line} — needs at least ${formatEther(min)} ETH to deploy.`);
-    else console.log(`! ${line} — send it ~0.01 ETH before the site goes live (not needed for the deploy itself).`);
+    else if (label === "Deployer") fail(`${line} — needs at least ${formatEther(min)} HYPE to deploy.`);
+    else console.log(`! ${line} — send it ~0.1 HYPE before the site goes live (not needed for the deploy itself).`);
   }
 } catch (err) {
-  fail(`Couldn't reach Robinhood Chain RPC: ${(err as Error).message.split("\n")[0]}`);
+  fail(`Couldn't reach the Elysium RPC: ${(err as Error).message.split("\n")[0]}`);
 }
 
 console.log(ok ? "\nPreflight passed." : "\nPreflight found problems — fix them in contracts/.env and run again.");

@@ -104,8 +104,7 @@ contract Handler is Test {
 
     function withdrawFees() external {
         uint256 f = rounds.feesAccrued();
-        vm.prank(owner);
-        rounds.withdrawFees(payable(address(0xFEE)));
+        rounds.sendFees();
         withdrawn += f;
     }
 }

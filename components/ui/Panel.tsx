@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 /**
- * StockStakes card: hairline border, near-black fill and four registration
+ * ElyStakes card: hairline border, near-black fill and four registration
  * ticks at the corners — the terminal "crop mark" signature of the brand.
  */
 export function Panel({

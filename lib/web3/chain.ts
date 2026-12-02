@@ -1,16 +1,31 @@
-import { stringToHex, hexToString, type Chain, type Hex } from "viem";
-import { hardhat, robinhood, robinhoodTestnet } from "viem/chains";
+import { defineChain, stringToHex, hexToString, type Chain, type Hex } from "viem";
+import { hardhat } from "viem/chains";
 import { deployments, type Deployment } from "./deployment";
 
 /**
- * Which chain the site talks to. Defaults to Robinhood Chain mainnet (4663);
- * set NEXT_PUBLIC_CHAIN_ID=46630 for testnet or 31337 for a local node.
+ * Elysium — Kinetiq's Arbitrum Orbit L2 that settles to HyperEVM. Gas and stakes are in HYPE.
+ * (Not the unrelated Vulcan Forged "Elysium" that viem ships under the same name.)
+ * Must match contracts/config/chains.ts.
+ */
+export const elysium = defineChain({
+  id: 99901,
+  name: "Elysium",
+  nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 },
+  rpcUrls: { default: { http: ["https://rpc.elysium.kinetiq.xyz"] } },
+  blockExplorers: { default: { name: "Elysium Explorer", url: "https://elysium.kinetiq.xyz/explorer" } },
+});
+
+/**
+ * Which chain the site talks to. Defaults to Elysium mainnet (99901); set
+ * NEXT_PUBLIC_CHAIN_ID=31337 for a local node.
  * Contract addresses come from lib/web3/deployment.ts, written by the deploy script.
  */
-const chains: Record<number, Chain> = { 4663: robinhood, 46630: robinhoodTestnet, 31337: hardhat };
+const chains: Record<number, Chain> = { 99901: elysium, 31337: hardhat };
 
-export const targetChainId = Number(process.env.NEXT_PUBLIC_CHAIN_ID || 4663);
-export const targetChain: Chain = chains[targetChainId] ?? robinhood;
+export const targetChainId = Number(process.env.NEXT_PUBLIC_CHAIN_ID || 99901);
+export const targetChain: Chain = chains[targetChainId] ?? elysium;
+/** Symbol of the coin people stake and are paid in ("HYPE" on Elysium). */
+export const COIN = targetChain.nativeCurrency.symbol;
 export const deployment: Deployment | null = deployments[targetChainId] ?? null;
 export const rpcUrl = process.env.NEXT_PUBLIC_RPC_URL || targetChain.rpcUrls.default.http[0];
 export const explorerUrl = targetChain.blockExplorers?.default.url ?? null;

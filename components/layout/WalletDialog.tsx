@@ -7,6 +7,7 @@ import { useWallet, type WalletChoice } from "@/providers/wallet-provider";
 import { Button } from "@/components/ui/Button";
 import { LogoMark } from "@/components/brand/Logo";
 import { cn } from "@/lib/cn";
+import { COIN } from "@/lib/web3/chain";
 
 function WalletTile({ choice }: { choice: WalletChoice }) {
   if (choice.icon) {
@@ -37,7 +38,7 @@ function WalletRow({ choice }: { choice: WalletChoice }) {
     hint = connecting ? "Approve the request in your wallet…" : "Detected · tap to connect";
     action = connecting ? <LoaderCircle className="size-4 animate-spin text-accent" /> : <ChevronRight className="size-4 text-muted" />;
   } else if (isMobile) {
-    hint = `Open StockStakes in the ${choice.name} app`;
+    hint = `Open ElyStakes in the ${choice.name} app`;
     action = <ArrowUpRight className="size-4 text-muted" />;
   } else {
     hint = "Not installed — get the extension";
@@ -116,8 +117,8 @@ export function WalletDialog() {
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">
               {isMobile && !hasAnyProvider
-                ? "Pick your wallet app. StockStakes opens inside it so you can connect securely."
-                : "StockStakes reads your address and ETH balance. Every stake needs a transaction you approve."}
+                ? "Pick your wallet app. ElyStakes opens inside it so you can connect securely."
+                : `ElyStakes reads your address and ${COIN} balance on Elysium. Every stake needs a transaction you approve.`}
             </p>
 
             <div className="mt-5 space-y-2">
@@ -155,7 +156,7 @@ export function WalletDialog() {
 
             <div className="mt-5 flex items-center gap-2 border-t border-line pt-4 text-[11.5px] text-muted">
               <ShieldCheck className="size-3.5 shrink-0 text-accent" />
-              StockStakes never asks for your seed phrase.
+              ElyStakes never asks for your seed phrase.
             </div>
             <Button variant="ghost" size="sm" onClick={closeConnect} className="mt-2 w-full sm:hidden">
               Cancel

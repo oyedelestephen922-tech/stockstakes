@@ -1,8 +1,13 @@
 /**
- * Deploy, configure and verify StakesOracle + StakesRounds.
+ * Deploy, configure and verify StakesBuyback + StakesOracle + StakesRounds on Elysium.
  *
- *   npm run deploy            → Robinhood Chain mainnet (4663)
- *   npm run deploy:testnet    → Robinhood Chain testnet (46630)
+ *   npm run deploy            → Elysium mainnet (99901)
+ *   npm run deploy:testnet    → Elysium testnet (99801)
+ *
+ * StakesBuyback is deployed first and fixed into StakesRounds as its fee sink,
+ * so 100% of protocol fees can only ever go to buying and burning $STAKES.
+ * If STAKES_TOKEN_ADDRESS and DEX_ROUTER_ADDRESS are set in contracts/.env, the
+ * buyback is pointed at them; otherwise set them later with `npm run buyback -- setup`.
  *
  * Safe to re-run: every step first checks what is already on-chain and in
  * deployments/<chainId>.json, so an interrupted run picks up where it stopped
@@ -23,7 +28,7 @@ import { chainlinkFeeds } from "../config/chainlink.ts";
 import { params } from "../config/params.ts";
 import { exportSiteFiles } from "./export-site.ts";
 
-const LIVE_CHAINS: Record<number, string> = { 4663: "Robinhood Chain", 46630: "Robinhood Chain Testnet" };
+const LIVE_CHAINS: Record<number, string> = { 99901: "Elysium", 99801: "Elysium Testnet" };
 const CHUNK = 40;
 
 interface ContractRecord {
@@ -42,6 +47,7 @@ interface DeploymentState {
   keeper: Address;
   guardian: Address;
   params: typeof params;
+  StakesBuyback: ContractRecord;
   StakesOracle: ContractRecord;
   StakesRounds: ContractRecord;
   updatedAt: string;
@@ -56,7 +62,7 @@ const chainId = await publicClient.getChainId();
 const simulated = networkConfig.type === "edr-simulated" || networkName === "localhost";
 
 if (!simulated && !LIVE_CHAINS[chainId]) {
-  throw new Error(`Refusing to deploy: chain ${chainId} is not Robinhood Chain (4663) or its testnet (46630).`);
+  throw new Error(`Refusing to deploy: chain ${chainId} is not Elysium (99901) or its testnet (99801).`);
 }
 
 // ------------------------------------------------------------------ roles
@@ -104,7 +110,8 @@ const fromJson = (t: string) =>
 
 const state: DeploymentState = existsSync(stateFile)
   ? fromJson(readFileSync(stateFile, "utf8"))
-  : { chainId, network: networkName, deployer, owner, keeper, guardian, params, StakesOracle: {}, StakesRounds: {}, updatedAt: "" };
+  : { chainId, network: networkName, deployer, owner, keeper, guardian, params, StakesBuyback: {}, StakesOracle: {}, StakesRounds: {}, updatedAt: "" };
+state.StakesBuyback ??= {};
 
 function save() {
   state.updatedAt = new Date().toISOString();
@@ -119,13 +126,22 @@ function stopIfAsked(step: string) {
   }
 }
 
-const eth = (wei: bigint) => `${Number(wei) / 1e18} ETH`;
+const eth = (wei: bigint) => `${Number(wei) / 1e18} HYPE`;
+
+function optionalAddress(name: string): Address | undefined {
+  const v = process.env[name]?.trim();
+  if (!v) return undefined;
+  if (!isAddress(v)) throw new Error(`${name} is not a valid address: ${v}`);
+  return getAddress(v);
+}
+const stakesToken = optionalAddress("STAKES_TOKEN_ADDRESS");
+const dexRouter = optionalAddress("DEX_ROUTER_ADDRESS");
 
 // ------------------------------------------------------------------ summary + confirmation
 const balance = await publicClient.getBalance({ address: deployer });
-const resuming = Boolean(state.StakesOracle.address || state.StakesOracle.pendingTx);
+const resuming = Boolean(state.StakesBuyback.address || state.StakesBuyback.pendingTx || state.StakesOracle.address);
 console.log(`
-StockStakes deploy — ${simulated ? `LOCAL SIMULATION (${networkName}, chain ${chainId})` : `${LIVE_CHAINS[chainId]} (chain ${chainId})`}
+ElyStakes deploy — ${simulated ? `LOCAL SIMULATION (${networkName}, chain ${chainId})` : `${LIVE_CHAINS[chainId]} (chain ${chainId})`}
 ${resuming ? "Resuming a previous run.\n" : ""}
   Deployer   ${deployer}   balance ${eth(balance)}
   Owner      ${owner}
@@ -133,11 +149,13 @@ ${resuming ? "Resuming a previous run.\n" : ""}
   Guardian   ${guardian}
 
   Markets    ${boardMarkets.length} (Chainlink checks on ${Object.keys(chainlinkFeeds[chainId] ?? {}).length})
-  Stakes     ${params.minStakeEth}–${params.maxStakeEth} ETH, fee ${params.feeBps / 100}% of profit
+  Stakes     ${params.minStakeEth}–${params.maxStakeEth} HYPE, fee ${params.feeBps / 100}% of profit → 100% buyback & burn
+  $STAKES    ${stakesToken ?? "not set yet (buyback holds fees until it is)"}
+  DEX router ${dexRouter ?? "not set yet"}
   Prices     final after ${params.challengeWindowSeconds / 60} min, void if not posted within ${params.postDeadlineSeconds / 3600} h
 `);
 
-if (balance === 0n) throw new Error("The deployer wallet has no ETH for gas.");
+if (balance === 0n) throw new Error("The deployer wallet has no HYPE on Elysium for gas.");
 
 if (!simulated && process.env.DEPLOY_CONFIRM !== "DEPLOY") {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -162,7 +180,7 @@ async function hasCode(address: Address) {
   return Boolean(code && code !== "0x");
 }
 
-async function ensureDeployed(name: "StakesOracle" | "StakesRounds", args: unknown[]): Promise<Address> {
+async function ensureDeployed(name: "StakesBuyback" | "StakesOracle" | "StakesRounds", args: unknown[]): Promise<Address> {
   const rec = state[name];
   if (rec.address && (await hasCode(rec.address))) {
     console.log(`  • ${name} already at ${rec.address}`);
@@ -207,7 +225,11 @@ async function mapLimit<T, R>(xs: T[], n: number, fn: (x: T) => Promise<R>): Pro
 }
 
 // ------------------------------------------------------------------ 1. contracts
-console.log("1/4 Contracts");
+console.log("1/5 Contracts");
+const buybackArgs = [owner, keeper, parseEther(params.maxPerBuybackEth)];
+const buybackAddress = await ensureDeployed("StakesBuyback", buybackArgs);
+stopIfAsked("buyback");
+
 const oracleArgs = [
   owner,
   keeper,
@@ -223,6 +245,7 @@ stopIfAsked("oracle");
 const roundsArgs = [
   owner,
   oracleAddress,
+  buybackAddress,
   params.feeBps,
   params.entryCutoffSeconds,
   parseEther(params.minStakeEth),
@@ -233,10 +256,14 @@ stopIfAsked("rounds");
 
 const oracle = await viem.getContractAt("StakesOracle", oracleAddress);
 const rounds = await viem.getContractAt("StakesRounds", roundsAddress);
+const buyback = await viem.getContractAt("StakesBuyback", buybackAddress);
+if (getAddress(await rounds.read.feeSink()) !== getAddress(buybackAddress)) {
+  throw new Error(`StakesRounds at ${roundsAddress} sends fees to ${await rounds.read.feeSink()}, not the buyback ${buybackAddress}. Remove the StakesRounds entry from ${stateFile.pathname.split("/").pop()} and re-run.`);
+}
 const ownerIsDeployer = getAddress(await oracle.read.owner()) === deployer;
 
 // ------------------------------------------------------------------ 2. Chainlink feeds
-console.log("2/4 Chainlink sanity-check feeds");
+console.log("2/5 Chainlink sanity-check feeds");
 const feedAbi = parseAbi(["function description() view returns (string)", "function decimals() view returns (uint8)"]);
 const wantFeeds = Object.entries(chainlinkFeeds[chainId] ?? {}).flatMap(([symbol, feed]) => {
   const m = boardMarkets.find((x) => x.symbol === symbol);
@@ -264,7 +291,7 @@ if (feedTodo.length && !ownerIsDeployer) {
 stopIfAsked("feeds");
 
 // ------------------------------------------------------------------ 3. list markets
-console.log("3/4 Markets");
+console.log("3/5 Markets");
 const listed = await mapLimit(boardMarkets, 10, (m) => rounds.read.listed([m.key]));
 const toList = boardMarkets.filter((_, i) => !listed[i]);
 if (toList.length && !ownerIsDeployer) {
@@ -277,12 +304,31 @@ if (toList.length && !ownerIsDeployer) {
   console.log(`  • ${boardMarkets.length - toList.length} already listed, ${toList.length} newly listed`);
 }
 
-// ------------------------------------------------------------------ 4. verify
-console.log("4/4 Verify on Blockscout");
+// ------------------------------------------------------------------ 4. buyback setup
+console.log("4/5 Buyback & burn");
+const curToken = getAddress(await buyback.read.token());
+const curRouter = getAddress(await buyback.read.router());
+const zero = "0x0000000000000000000000000000000000000000";
+if (await buyback.read.configLocked()) {
+  console.log(`  • locked: $STAKES ${curToken}, router ${curRouter}`);
+} else if (!ownerIsDeployer && (stakesToken || dexRouter)) {
+  console.log(`  ! the owner is ${owner}; have the owner call setToken / setRouter.`);
+} else {
+  if (stakesToken && curToken !== stakesToken) await confirm(await buyback.write.setToken([stakesToken]), `buyback token → ${stakesToken}`);
+  if (dexRouter && curRouter !== dexRouter) await confirm(await buyback.write.setRouter([dexRouter]), `buyback router → ${dexRouter}`);
+  const t = getAddress(await buyback.read.token());
+  const r = getAddress(await buyback.read.router());
+  console.log(t === zero || r === zero
+    ? "  • fees will collect in the buyback contract until $STAKES and a DEX router are set (npm run buyback -- setup)"
+    : `  • buying $STAKES ${t} through ${r}`);
+}
+
+// ------------------------------------------------------------------ 5. verify
+console.log("5/5 Verify on the Elysium explorer");
 if (simulated) {
   console.log("  • skipped (local simulation)");
 } else {
-  for (const name of ["StakesOracle", "StakesRounds"] as const) {
+  for (const name of ["StakesBuyback", "StakesOracle", "StakesRounds"] as const) {
     const rec = state[name];
     if (rec.verified) {
       console.log(`  • ${name} already verified`);
@@ -298,9 +344,39 @@ if (simulated) {
       console.log(`  ✓ ${name} verified`);
     } catch (err) {
       console.log(`  ! ${name} not verified yet: ${(err as Error).message.split("\n")[0]}`);
-      console.log("    The contracts work regardless. Re-run the same command later to retry.");
+      const file = await writeManualVerifyFile(name, rec);
+      console.log("    The contracts work regardless. Re-run the same command later to retry, or verify by hand:");
+      console.log(`    https://elysium.kinetiq.xyz/verify-contract → "Standard JSON input", upload ${file}`);
     }
   }
+}
+
+// ------------------------------------------------------------------ manual verification fallback
+/**
+ * Writes verify/<Name>.json (the exact Standard JSON input solc compiled) and
+ * verify/<Name>.txt (compiler version, contract name, ABI-encoded constructor args)
+ * so a contract can be verified on the explorer's web form if the API is unavailable.
+ */
+async function writeManualVerifyFile(name: string, rec: ContractRecord): Promise<string> {
+  const { encodeDeployData } = await import("viem");
+  const artifact = await hre.artifacts.readArtifact(name);
+  const buildInfoId = (artifact as unknown as { buildInfoId: string }).buildInfoId;
+  const bi = JSON.parse(readFileSync(new URL(`../artifacts/build-info/${buildInfoId}.json`, import.meta.url), "utf8"));
+  const dir = new URL("../verify/", import.meta.url);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(new URL(`${name}.json`, dir), JSON.stringify(bi.input));
+  const full = encodeDeployData({ abi: artifact.abi, bytecode: artifact.bytecode as Hex, args: (rec.constructorArgs ?? []) as never });
+  const ctorArgs = full.slice((artifact.bytecode as string).length);
+  writeFileSync(
+    new URL(`${name}.txt`, dir),
+    `Address:            ${rec.address}\n` +
+      `Contract name:      ${(artifact as unknown as { inputSourceName: string }).inputSourceName}:${name}\n` +
+      `Compiler:           v${bi.solcLongVersion}\n` +
+      `Optimizer:          enabled, 200 runs (EVM ${bi.input.settings.evmVersion})\n` +
+      `Constructor args:   ${ctorArgs || "(none)"}\n` +
+      `License:            MIT\n`,
+  );
+  return `contracts/verify/${name}.json (settings in ${name}.txt)`;
 }
 
 // ------------------------------------------------------------------ outputs
@@ -308,6 +384,7 @@ save();
 const site = exportSiteFiles();
 console.log(`
 Done.
+  StakesBuyback ${buybackAddress}
   StakesOracle  ${oracleAddress}
   StakesRounds  ${roundsAddress}
   Saved         ${stateFile.pathname.replace(/^\//, "")}

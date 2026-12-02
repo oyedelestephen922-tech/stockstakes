@@ -20,7 +20,7 @@ export function DocPage({
       <div className="bg-terminal-grid pointer-events-none absolute inset-x-0 top-0 h-80 [mask-image:linear-gradient(black,transparent)]" />
       <article className="relative mx-auto max-w-3xl px-4 pb-24 pt-12 sm:px-6 md:pt-20">
         <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] text-muted transition-colors hover:text-fg">
-          <ArrowLeft className="size-3.5" /> Back to StockStakes
+          <ArrowLeft className="size-3.5" /> Back to ElyStakes
         </Link>
         <div className="label mt-10 flex items-center gap-3">
           <span className="h-px w-8 bg-accent" />

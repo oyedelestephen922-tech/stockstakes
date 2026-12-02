@@ -10,7 +10,8 @@ import {IPriceOracle} from "./interfaces/IPriceOracle.sol";
  * @title StakesRounds
  * @notice Hourly calibration rounds. During hour H players enter round H+1:
  *         "will this market finish higher at (H+2):00 than at (H+1):00?"
- *         Each player names a YES probability and stakes ETH.
+ *         Each player names a YES probability and stakes the chain's native
+ *         coin (HYPE on Elysium).
  *
  * Payout: the pool is split in proportion to stake × Brier score, where
  * score = 1 − (p − outcome)². Better-calibrated calls take a larger share.
@@ -19,10 +20,14 @@ import {IPriceOracle} from "./interfaces/IPriceOracle.sol";
  * Refunds (every stake returned in full): no price change, a void or missing
  * price, or nobody scoring above zero.
  *
+ * Fees: every fee can only ever go to `feeSink`, fixed at deploy (the
+ * StakesBuyback contract, which buys $STAKES and burns it). Anyone can push
+ * accrued fees there; nobody, including the owner, can send them elsewhere.
+ *
  * Safety: Σ payouts ≤ pool for every round, by construction (floor division
- * over shares that sum to the pool). The owner can pause new entries, tune
- * limits and withdraw accrued fees — and nothing else. Stakes can only leave
- * the contract through `claim`, to the player who staked them.
+ * over shares that sum to the pool). The owner can pause new entries and tune
+ * limits — and nothing else. Stakes can only leave the contract through
+ * `claim`, to the player who staked them.
  */
 contract StakesRounds is Ownable2Step, ReentrancyGuard {
     uint256 public constant HOUR = 3600;
@@ -53,6 +58,8 @@ contract StakesRounds is Ownable2Step, ReentrancyGuard {
     }
 
     IPriceOracle public immutable oracle;
+    /// @notice The only address fees can ever be paid to (the buyback-and-burn contract).
+    address payable public immutable feeSink;
 
     uint16 public feeBps;
     /// @notice Entries for round r close this many seconds before r starts.
@@ -72,7 +79,7 @@ contract StakesRounds is Ownable2Step, ReentrancyGuard {
     event Entered(uint64 indexed round, bytes32 indexed market, address indexed player, uint256 stake, uint16 yesBps);
     event Settled(uint64 indexed round, bytes32 indexed market, Outcome outcome, uint256 startPrice, uint256 endPrice);
     event Claimed(uint64 indexed round, bytes32 indexed market, address indexed player, uint256 payout, uint256 fee);
-    event FeesWithdrawn(address indexed to, uint256 amount);
+    event FeesSent(address indexed to, uint256 amount);
 
     error EntriesPaused();
     error MarketNotListed();
@@ -90,13 +97,15 @@ contract StakesRounds is Ownable2Step, ReentrancyGuard {
     constructor(
         address owner_,
         IPriceOracle oracle_,
+        address payable feeSink_,
         uint16 feeBps_,
         uint32 entryCutoff_,
         uint128 minStake_,
         uint128 maxStake_
     ) Ownable(owner_) {
-        if (address(oracle_) == address(0)) revert InvalidParam();
+        if (address(oracle_) == address(0) || feeSink_ == address(0)) revert InvalidParam();
         oracle = oracle_;
+        feeSink = feeSink_;
         _setParams(feeBps_, entryCutoff_, minStake_, maxStake_);
     }
 
@@ -329,13 +338,13 @@ contract StakesRounds is Ownable2Step, ReentrancyGuard {
         emit Paused(paused_);
     }
 
-    /// @notice Withdraw accrued protocol fees — the only funds the owner can ever move.
-    function withdrawFees(address payable to) external onlyOwner nonReentrant {
-        if (to == address(0)) revert InvalidParam();
-        uint256 amount = feesAccrued;
+    /// @notice Send accrued protocol fees to `feeSink`. Anyone can call it; the destination is fixed.
+    function sendFees() external nonReentrant returns (uint256 amount) {
+        amount = feesAccrued;
+        if (amount == 0) return 0;
         feesAccrued = 0;
-        emit FeesWithdrawn(to, amount);
-        (bool ok,) = to.call{value: amount}("");
+        emit FeesSent(feeSink, amount);
+        (bool ok,) = feeSink.call{value: amount}("");
         if (!ok) revert TransferFailed();
     }
 

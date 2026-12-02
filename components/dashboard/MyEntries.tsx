@@ -13,6 +13,7 @@ import { txUrl } from "@/lib/web3/chain";
 import { formatEth, formatRoundId, pad2 } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { TxResult } from "@/lib/web3/types";
+import { COIN } from "@/lib/web3/chain";
 
 const pill: Record<EntryStatus, { status: "open" | "pending" | "settling" | "settled" | "closed" | "api"; label: string }> = {
   open: { status: "open", label: "Starts soon" },
@@ -75,7 +76,7 @@ export function MyEntries() {
         {claimable.length > 0 && (
           <Button size="md" onClick={() => claim(claimable, "all")} disabled={busy !== null}>
             {busy === "all" ? <LoaderCircle className="size-4 animate-spin" /> : null}
-            Claim {formatEth(totalClaimable, 4)} ETH{claimable.length > 1 ? ` · ${claimable.length} entries` : ""}
+            Claim {formatEth(totalClaimable, 4)} {COIN}{claimable.length > 1 ? ` · ${claimable.length} entries` : ""}
           </Button>
         )}
       </div>
@@ -131,13 +132,13 @@ export function MyEntries() {
                 <div className="hidden sm:block">
                   <span className="label block">Call · stake</span>
                   <span className="num text-[13px] text-fg-soft">
-                    {Math.max(e.yes, 100 - e.yes)}% {side} · {formatEth(e.stakeEth)} ETH
+                    {Math.max(e.yes, 100 - e.yes)}% {side} · {formatEth(e.stakeEth)} {COIN}
                   </span>
                 </div>
                 <div className="hidden sm:block">
                   <span className="label block">{e.claimed ? "Paid" : "Payout"}</span>
                   <span className="num text-[13px] text-fg-soft">
-                    {e.outcome === "Unsettled" ? "—" : e.claimed ? "Claimed" : `${formatEth(e.payoutEth, 4)} ETH`}
+                    {e.outcome === "Unsettled" ? "—" : e.claimed ? "Claimed" : `${formatEth(e.payoutEth, 4)} ${COIN}`}
                   </span>
                 </div>
                 <div className="flex items-center justify-end gap-2">

@@ -1,5 +1,5 @@
 {
-  "name": "stockstakes",
+  "name": "elystakes",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,13 +8,14 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "deploy:contracts": "npm --prefix contracts run deploy",
-    "deploy:contracts:testnet": "npm --prefix contracts run deploy:testnet"
+    "deploy:contracts:testnet": "npm --prefix contracts run deploy:testnet",
+    "buyback": "npm --prefix contracts run buyback --"
   },
   "dependencies": {
     "framer-motion": "^14.0.0",
     "geist": "^1.7.2",
     "lucide-react": "^1.52.0",
-    "next": "^16.4.0",
+    "next": "^16.5.0",
     "next-themes": "^0.4.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

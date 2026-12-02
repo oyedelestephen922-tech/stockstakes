@@ -293,7 +293,7 @@ contract StakesRoundsTest is Base {
 
     // ---------------------------------------------------------------- owner powers
 
-    function test_OwnerCanOnlyWithdrawFees() public {
+    function test_FeesOnlyGoToFeeSink() public {
         uint64 r = _enter(alice, NVDA, 9000, 1 ether);
         _enter(bob, NVDA, 1000, 1 ether);
         _settlePrices(NVDA, r, 100e8, 101e8);
@@ -301,11 +301,13 @@ contract StakesRoundsTest is Base {
         uint256 fees = rounds.feesAccrued();
         assertGt(fees, 0);
 
-        address treasury = makeAddr("treasury");
-        vm.prank(owner);
-        rounds.withdrawFees(payable(treasury));
-        assertEq(treasury.balance, fees);
+        // anyone can push fees, and they always land at the fixed sink
+        vm.prank(carol);
+        assertEq(rounds.sendFees(), fees);
+        assertEq(sink.balance, fees);
+        assertEq(carol.balance, 100 ether);
         assertEq(rounds.feesAccrued(), 0);
+        assertEq(rounds.sendFees(), 0); // nothing left: a no-op, not a revert
 
         // bob's (smaller) payout is still fully covered
         (, uint256 owed) = rounds.claimable(r, NVDA, bob);
@@ -315,8 +317,6 @@ contract StakesRoundsTest is Base {
 
     function test_OnlyOwnerAdmin() public {
         vm.startPrank(alice);
-        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, alice));
-        rounds.withdrawFees(payable(alice));
         vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, alice));
         rounds.setPaused(true);
         vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, alice));

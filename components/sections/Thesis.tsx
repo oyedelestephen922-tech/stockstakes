@@ -100,7 +100,7 @@ export function Thesis() {
               </div>
               <p className="mt-3 text-[13px] leading-relaxed text-muted">
                 A well-calibrated caller&apos;s 70% calls come true about 70% of the time. That edge — not luck — is
-                what StockStakes rewards.
+                what ElyStakes rewards.
               </p>
             </Panel>
           </Reveal>

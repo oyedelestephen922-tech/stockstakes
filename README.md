@@ -1,8 +1,8 @@
-# StockStakes ($STAKES)
+# ElyStakes ($STAKES)
 
 > Make your call. Put your stake behind it.
 
-Hourly on-chain prediction rounds: set probabilities, stake ETH behind your conviction, and earn when your calls are better calibrated than the room.
+Hourly on-chain prediction rounds on Elysium: set probabilities, stake HYPE behind your conviction, and earn when your calls are better calibrated than the room. 100% of protocol fees buy back and burn $STAKES.
 
 Built with Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Framer Motion, Lucide and Geist.
 
@@ -34,7 +34,7 @@ components/
 data/                market list, round config and site copy
   markets.ts         the market list (one line per market) + price-feed symbols
   rounds.ts          pre-launch round config and stake presets
-  token.ts           $STAKES info — contractAddress is null (CA Coming Soon)
+  token.ts           $STAKES info — contractAddress is null on Elysium (CA Coming Soon)
   site.ts            nav, hero copy, steps, thesis, safety copy
   legal.ts           /rules and /safety page content
 lib/
@@ -51,7 +51,7 @@ hooks/               useCountdown, usePayoutQuote, useMyEntries
 
 Prices are live. `GET /api/prices` fetches them on the server and the page refreshes every 30 seconds.
 
-StockStakes lists **107 markets**: every active Robinhood Stock Token from the official registry (`api.robinhood.com/rhj/assets`, the same source getstock.fun uses) plus ETH.
+ElyStakes lists **107 markets**: major US stocks and ETFs (taken from the Robinhood Stock Token registry, `api.robinhood.com/rhj/assets`) plus ETH. Prices come from public market data; stakes are in HYPE on Elysium.
 
 | Market | Source |
 |---|---|
@@ -69,7 +69,7 @@ For the most reliable stock prices, create a free key at finnhub.io and add `FIN
 
 ## Contracts
 
-Staking runs on two contracts on Robinhood Chain — `StakesRounds` (stakes, payouts, claims) and `StakesOracle` (hourly prices posted by a keeper on GitHub Actions). They live in [`contracts/`](contracts/), with tests, the deploy script and the keeper.
+Staking runs on three contracts on Elysium (chain 99901) — `StakesRounds` (stakes, payouts, claims), `StakesOracle` (hourly prices posted by a keeper on GitHub Actions) and `StakesBuyback` (receives every fee, buys $STAKES and burns it). They live in [`contracts/`](contracts/), with tests, the deploy script, the keeper and the buyback runner.
 
 **To deploy, follow [contracts/README.md](contracts/README.md)** — step by step for Windows Command Prompt.
 
@@ -77,11 +77,11 @@ Until the deploy script has written `lib/web3/deployment.ts`, the site stays in 
 
 ## Wallet behaviour
 
-- **Connect Wallet** always lists **MetaMask, Coinbase Wallet and Trust Wallet**, plus any other wallet detected in the browser (EIP-6963), and shows the real shortened address and ETH balance once connected.
-- **On phones**, tapping a wallet opens StockStakes inside that wallet app's browser (official deep links), where it connects normally. This needs a public URL — test it on your Vercel deployment, not `localhost`.
+- **Connect Wallet** always lists **MetaMask, Coinbase Wallet and Trust Wallet**, plus any other wallet detected in the browser (EIP-6963), and shows the real shortened address and HYPE balance once connected.
+- **On phones**, tapping a wallet opens ElyStakes inside that wallet app's browser (official deep links), where it connects normally. This needs a public URL — test it on your Vercel deployment, not `localhost`.
 - On desktop, a wallet that isn't installed links to its download page.
 - Users can also **Preview in demo mode** — clearly labelled, no address, no funds.
-- **Place Stake** never fakes a transaction: it switches the wallet to Robinhood Chain, checks the stake against the contract first, and shows success only from a confirmed receipt. Before launch it returns "No transaction sent" with the reason.
+- **Place Stake** never fakes a transaction: it switches the wallet to Elysium (adding the network if needed), checks the stake against the contract first, and shows success only from a confirmed receipt. Before launch it returns "No transaction sent" with the reason.
 
 ## Environment variables (optional)
 
@@ -89,9 +89,8 @@ Copy `.env.example` to `.env.local`:
 
 ```
 NEXT_PUBLIC_SITE_URL=https://your-domain.com
-NEXT_PUBLIC_CHAIN_ID=            # 4663 (default) = Robinhood Chain mainnet
+NEXT_PUBLIC_CHAIN_ID=            # 99901 (default) = Elysium mainnet
 NEXT_PUBLIC_RPC_URL=             # optional private RPC for reads
-NEXT_PUBLIC_STAKES_TOKEN_ADDRESS=
 FINNHUB_API_KEY=
 ```
 
@@ -99,7 +98,7 @@ Contract addresses are not env vars — they come from `lib/web3/deployment.ts`,
 
 ## Brand assets
 
-`brand/` holds ready-to-upload images for X (Twitter):
+`brand/` holds ready-to-upload images for X (Twitter), where the account is still @StockStakes:
 
 - `StockStakes-X-profile.png` — profile picture (2000×2000, fits the circle crop)
 - `StockStakes-X-banner.png` — header banner (3000×1000)

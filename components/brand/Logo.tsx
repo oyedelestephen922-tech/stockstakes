@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/cn";
 
 /**
- * StockStakes mark: a probability gauge (green arc, filled to a call) wrapping
+ * ElyStakes mark: a probability gauge (green arc, filled to a call) wrapping
  * a rising market line that ends on a gold stake marker — the point where you
  * plant your conviction.
  */
@@ -101,7 +101,7 @@ export function Logo({
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark size={size} animated={animated} />
       <span className="text-[17px] leading-none tracking-[-0.03em]">
-        <span className="font-medium text-fg-soft">Stock</span>
+        <span className="font-medium text-fg-soft">Ely</span>
         <span className="font-bold text-fg">Stakes</span>
       </span>
     </span>

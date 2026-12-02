@@ -19,7 +19,7 @@ interface MarketDef {
 }
 
 /**
- * Every Robinhood Stock Token in the official registry (api.robinhood.com/rhj/assets),
+ * Every stock and ETF from the Robinhood Stock Token registry (api.robinhood.com/rhj/assets),
  * plus ETH. The first FEATURED_COUNT entries are the headline markets: they lead the
  * board and appear in the scrolling price tape. The rest follow, grouped by category.
  */

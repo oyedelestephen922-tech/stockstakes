@@ -40,7 +40,7 @@ export function Navbar() {
       )}
     >
       <nav className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[72px]">
-        <Link href="/" aria-label="StockStakes home" onClick={() => setOpen(false)} className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+        <Link href="/" aria-label="ElyStakes home" onClick={() => setOpen(false)} className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
           <Logo />
         </Link>
 

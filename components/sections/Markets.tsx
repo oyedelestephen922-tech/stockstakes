@@ -15,6 +15,7 @@ import { formatEth } from "@/lib/format";
 import { marketCategories } from "@/data/markets";
 import { cn } from "@/lib/cn";
 import type { Market, MarketCategory } from "@/lib/types";
+import { COIN } from "@/lib/web3/chain";
 
 const INITIAL = 6;
 
@@ -26,7 +27,7 @@ function RoomOdds({ marketId }: { marketId: string }) {
   if (!rm || rm.crowdYes === null) return <span className="num text-[11.5px] text-muted">No calls yet this round</span>;
   return (
     <span className="num text-[11.5px] text-muted">
-      Room <span className="text-fg-soft">{rm.crowdYes}% YES</span> · {formatEth(rm.poolEth ?? 0, 3)} ETH
+      Room <span className="text-fg-soft">{rm.crowdYes}% YES</span> · {formatEth(rm.poolEth ?? 0, 3)} {COIN}
     </span>
   );
 }
@@ -121,7 +122,7 @@ export function Markets() {
           index="04"
           eyebrow="Markets"
           title="Markets on the board"
-          body={`${markets.length} markets: every Robinhood Stock Token plus ETH. Prices update live every 30 seconds.`}
+          body={`${markets.length} markets: major US stocks, ETFs and ETH, staked in ${COIN} on Elysium. Prices update live every 30 seconds.`}
           aside={
             <StatusPill
               status={status === "live" ? "api" : "pending"}

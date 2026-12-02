@@ -4,15 +4,15 @@
  *   node keeper/run.ts              post missing prices
  *   DRY_RUN=1 node keeper/run.ts    fetch and report only, no transactions
  *
- * Env: KEEPER_PRIVATE_KEY (required unless DRY_RUN), CHAIN_ID (default 4663),
- *      RPC_URL (optional; defaults to the chain's public RPC).
+ * Env: KEEPER_PRIVATE_KEY (required unless DRY_RUN), CHAIN_ID (default 99901, Elysium),
+ *      RPC_URL (optional; defaults to Elysium's public RPC).
  *
  * Exits non-zero when a transaction fails, the wallet is out of gas, or even
  * ETH (which trades 24/7) has no price — so GitHub emails the repo owner.
  */
 import { createPublicClient, createWalletClient, formatEther, http, type Chain, type PublicClient } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { robinhood, robinhoodTestnet } from "viem/chains";
+import { chainsById, DEFAULT_CHAIN_ID, rpcFromEnv } from "../config/chains.ts";
 import { deployments } from "../../lib/web3/deployment.ts";
 import { boardMarkets } from "../config/markets.ts";
 import { createPriceSource } from "./prices.ts";
@@ -25,19 +25,19 @@ try {
   // no .env file — fine
 }
 
-const LOW_BALANCE = 2_000_000_000_000_000n; // 0.002 ETH
+const LOW_BALANCE = 20_000_000_000_000_000n; // 0.02 HYPE
 
-const chainId = Number(process.env.CHAIN_ID || 4663);
-const chain: Chain | undefined = { 4663: robinhood, 46630: robinhoodTestnet }[chainId];
+const chainId = Number(process.env.CHAIN_ID || DEFAULT_CHAIN_ID);
+const chain: Chain | undefined = chainsById[chainId];
 if (!chain) throw new Error(`Unsupported CHAIN_ID ${chainId}`);
 const deployment = deployments[chainId];
 if (!deployment) {
-  console.log(`StockStakes is not deployed on chain ${chainId} yet (lib/web3/deployment.ts). Nothing to do.`);
+  console.log(`ElyStakes is not deployed on chain ${chainId} yet (lib/web3/deployment.ts). Nothing to do.`);
   process.exit(0);
 }
 
 const dryRun = process.env.DRY_RUN === "1";
-const transport = http(process.env.RPC_URL || process.env.ROBINHOOD_RPC_URL || undefined, { retryCount: 3, retryDelay: 1000 });
+const transport = http(rpcFromEnv(), { retryCount: 3, retryDelay: 1000 });
 const publicClient = createPublicClient({ chain, transport }) as PublicClient;
 
 const key = process.env.KEEPER_PRIVATE_KEY?.trim();
@@ -48,12 +48,12 @@ const walletClient = account ? createWalletClient({ account, chain, transport })
 let failed = false;
 if (account) {
   const balance = await publicClient.getBalance({ address: account.address });
-  console.log(`Keeper ${account.address} on ${chain.name}, balance ${formatEther(balance)} ETH`);
+  console.log(`Keeper ${account.address} on ${chain.name}, balance ${formatEther(balance)} HYPE`);
   if (balance === 0n && !dryRun) {
-    console.error("! The keeper wallet has no ETH for gas. Send it about 0.01 ETH.");
+    console.error("! The keeper wallet has no HYPE for gas on Elysium. Send it about 0.1 HYPE.");
     process.exit(1);
   }
-  if (balance < LOW_BALANCE) console.warn("! Keeper balance is low — top it up soon (about 0.01 ETH).");
+  if (balance < LOW_BALANCE) console.warn("! Keeper balance is low — top it up soon (about 0.1 HYPE).");
 }
 
 const result = await runKeeper({

@@ -25,8 +25,9 @@ describe("keeper (fake prices, local chain)", async function () {
   const oracle = await viem.deployContract("StakesOracle", [
     owner.account.address, keeper.account.address, owner.account.address, 3600n, 6n * 3600n, 300, 26 * 3600,
   ]);
+  const buyback = await viem.deployContract("StakesBuyback", [owner.account.address, keeper.account.address, parseEther("10")]);
   const rounds = await viem.deployContract("StakesRounds", [
-    owner.account.address, oracle.address, 300, 60, parseEther("0.001"), parseEther("1"),
+    owner.account.address, oracle.address, buyback.address, 300, 60, parseEther("0.001"), parseEther("1"),
   ]);
 
   const up = market("up"), down = market("down"), flat = market("flat"), gap = market("gap"), far = market("far");

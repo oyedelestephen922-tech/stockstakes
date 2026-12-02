@@ -21,6 +21,7 @@ import { marketCategories } from "@/data/markets";
 import { nextRoundClose } from "@/lib/round-clock";
 import { cn } from "@/lib/cn";
 import type { Market, PositionStatus, Round, RoundMarketState } from "@/lib/types";
+import { COIN } from "@/lib/web3/chain";
 
 export interface StakePanelProps {
   round: Round;
@@ -91,8 +92,8 @@ export function StakePanel({
   const parsed = Number(input);
   let error: string | null = null;
   if (input.trim() === "" || !Number.isFinite(parsed)) error = "Enter a stake amount.";
-  else if (parsed < limits.min) error = `Minimum stake is ${limits.min} ETH.`;
-  else if (parsed > limits.max) error = `Maximum stake is ${limits.max} ETH.`;
+  else if (parsed < limits.min) error = `Minimum stake is ${limits.min} ${COIN}.`;
+  else if (parsed > limits.max) error = `Maximum stake is ${limits.max} ${COIN}.`;
   else if (balance !== null && parsed > balance) error = "Stake exceeds your wallet balance.";
 
   const status: PositionStatus = submitting
@@ -200,7 +201,7 @@ export function StakePanel({
               Stake amount
             </label>
             {balance !== null && (
-              <span className="num text-[11px] text-muted">Balance {formatEth(balance, 4)} ETH</span>
+              <span className="num text-[11px] text-muted">Balance {formatEth(balance, 4)} {COIN}</span>
             )}
           </div>
           <div
@@ -220,7 +221,7 @@ export function StakePanel({
               className="num min-w-0 flex-1 bg-transparent text-[22px] font-semibold text-fg outline-none placeholder:text-muted"
               placeholder="0.000"
             />
-            <span className="num text-[14px] font-medium text-muted">ETH</span>
+            <span className="num text-[14px] font-medium text-muted">{COIN}</span>
           </div>
           <div className="mt-2 grid grid-cols-5 gap-1.5">
             {presets.map((p) => (
@@ -262,13 +263,13 @@ export function StakePanel({
           <Row label="Your probability">
             <AnimatedNumber value={yes} format={(n) => `${Math.round(n)}% YES`} />
           </Row>
-          <Row label="Your stake">{formatEth(stakeEth)} ETH</Row>
+          <Row label="Your stake">{formatEth(stakeEth)} {COIN}</Row>
           <Row label={`Potential payout · if ${est.favouredSide}`} strong>
-            <AnimatedNumber value={est.favoured} format={(n) => `${formatEth(n, 4)} ETH`} />
+            <AnimatedNumber value={est.favoured} format={(n) => `${formatEth(n, 4)} ${COIN}`} />
           </Row>
           <Row label={`If ${est.favouredSide === "YES" ? "NO" : "YES"}`}>
             <span className="text-fg-soft">
-              {formatEth(est.favouredSide === "YES" ? est.ifNo : est.ifYes, 4)} ETH
+              {formatEth(est.favouredSide === "YES" ? est.ifNo : est.ifYes, 4)} {COIN}
             </span>
           </Row>
         </div>

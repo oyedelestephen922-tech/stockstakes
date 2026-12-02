@@ -11,7 +11,7 @@ import {
 } from "viem";
 import { stakesRoundsAbi } from "./abis";
 import { announceTx, publicClient } from "./client";
-import { deployment, explorerUrl, marketKey, rpcUrl, targetChain, targetChainId } from "./chain";
+import { COIN, deployment, explorerUrl, marketKey, rpcUrl, targetChain, targetChainId } from "./chain";
 import { readChainId } from "./injected";
 import type { Eip1193Provider, TxResult } from "./types";
 
@@ -48,7 +48,7 @@ function describe(err: unknown): TxResult {
       return { status: "rejected", reason: "You cancelled the request in your wallet. Nothing was sent." };
     }
     if (err.walk((e) => e instanceof InsufficientFundsError)) {
-      return { status: "failed", reason: "Not enough ETH in your wallet for this stake plus gas." };
+      return { status: "failed", reason: `Not enough ${COIN} in your wallet for this stake plus gas.` };
     }
     const revert = err.walk((e) => e instanceof ContractFunctionRevertedError);
     if (revert instanceof ContractFunctionRevertedError) {
@@ -131,7 +131,7 @@ async function send(
   }
 }
 
-/** Enter `round` on a market: YES probability 0–100, stake in ETH. */
+/** Enter `round` on a market: YES probability 0–100, stake in the native coin (HYPE). */
 export function placeStake(
   ctx: WriteContext,
   draft: { round: number; marketId: string; yes: number; stakeEth: number },

@@ -13,6 +13,7 @@ import { formatEth } from "@/lib/format";
 import { MarketPrice, MarketStateTag } from "@/components/ui/MarketPrice";
 import { cn } from "@/lib/cn";
 import type { Market, RoundMarketState } from "@/lib/types";
+import { COIN } from "@/lib/web3/chain";
 
 export interface PredictionCardProps {
   market: Market;
@@ -136,10 +137,10 @@ export function PredictionCard({
         {/* right: stake + reward + actions */}
         <div className="flex min-w-0 flex-col justify-between gap-4 border-t border-line pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
           <div className="grid grid-cols-2 gap-4">
-            <Stat label="Stake" value={`${formatEth(stakeEth)} ETH`} />
+            <Stat label="Stake" value={`${formatEth(stakeEth)} ${COIN}`} />
             <Stat
               label="Pool"
-              value={roundMarket.poolEth !== null ? `${formatEth(roundMarket.poolEth, 2)} ETH` : "Opens at launch"}
+              value={roundMarket.poolEth !== null ? `${formatEth(roundMarket.poolEth, 2)} ${COIN}` : "Opens at launch"}
               valueClassName="text-fg-soft"
             />
             <div className="col-span-2">
@@ -150,10 +151,10 @@ export function PredictionCard({
                   format={(n) => formatEth(n, 4)}
                   className="num text-[22px] font-semibold text-accent"
                 />
-                <span className="num text-[12px] text-muted">ETH</span>
+                <span className="num text-[12px] text-muted">{COIN}</span>
               </div>
               <span className="num mt-0.5 block text-[11px] text-muted">
-                if {side === "YES" ? "NO" : "YES"}: {formatEth(side === "YES" ? est.ifNo : est.ifYes, 4)} ETH ·{" "}
+                if {side === "YES" ? "NO" : "YES"}: {formatEth(side === "YES" ? est.ifNo : est.ifYes, 4)} {COIN} ·{" "}
                 {est.exact ? "pool as it stands" : room !== null ? "vs the room" : "vs a 50/50 room"}
               </span>
             </div>

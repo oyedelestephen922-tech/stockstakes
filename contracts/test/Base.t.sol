@@ -21,11 +21,12 @@ abstract contract Base is Test {
 
     StakesOracle internal oracle;
     StakesRounds internal rounds;
+    address payable internal sink = payable(makeAddr("sink"));
 
     function setUp() public virtual {
         vm.warp(T0);
         oracle = new StakesOracle(owner, keeper, guardian, 1 hours, 6 hours, 300, 26 hours);
-        rounds = new StakesRounds(owner, oracle, 300, 60, 0.001 ether, 10 ether);
+        rounds = new StakesRounds(owner, oracle, sink, 300, 60, 0.001 ether, 10 ether);
         bytes32[] memory ms = new bytes32[](2);
         ms[0] = NVDA;
         ms[1] = TSLA;

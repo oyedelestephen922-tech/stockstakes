@@ -16,6 +16,11 @@ export const params = {
   // StakesRounds
   feeBps: 300, // 3% of profit (never of stake); hard cap 10%
   entryCutoffSeconds: 60, // entries close 1 minute before the round's hour starts
-  minStakeEth: "0.001",
-  maxStakeEth: "0.1", // keep low until the contracts have run live for a while; raise with setParams
+  // Stakes are in HYPE (Elysium's native coin). Field names keep "Eth" = "native coin, 18 decimals".
+  minStakeEth: "0.01", // 0.01 HYPE
+  maxStakeEth: "5", // 5 HYPE — keep low until the contracts have run live for a while; raise with setParams
+
+  // StakesBuyback (receives 100% of fees, buys $STAKES and burns it)
+  maxPerBuybackEth: "25", // most HYPE spent in one buyback, so big balances are bought gradually
+  buybackSlippageBps: 300, // the buyback script accepts at most 3% less $STAKES than quoted
 } as const;

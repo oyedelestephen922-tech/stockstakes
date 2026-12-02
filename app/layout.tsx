@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: site.name,
-  keywords: ["StockStakes", "$STAKES", "prediction market", "on-chain", "ETH", "staking", "calibration"],
+  keywords: ["ElyStakes", "$STAKES", "Elysium", "HYPE", "prediction market", "on-chain", "staking", "calibration"],
   openGraph: {
     type: "website",
     siteName: site.name,

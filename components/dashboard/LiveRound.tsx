@@ -19,6 +19,7 @@ import { marketCategories } from "@/data/markets";
 import { formatEth, formatRoundId } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { MarketCategory } from "@/lib/types";
+import { COIN } from "@/lib/web3/chain";
 
 type Calls = Record<string, { yes: number; stakeEth: number }>;
 
@@ -42,7 +43,7 @@ export function LiveRound() {
 
   const pools = round.markets.map((m) => m.poolEth).filter((v): v is number => v !== null);
   const entries = round.markets.map((m) => m.entries).filter((v): v is number => v !== null);
-  const totalPool = pools.length ? `${formatEth(pools.reduce((a, b) => a + b, 0), 2)} ETH` : "At launch";
+  const totalPool = pools.length ? `${formatEth(pools.reduce((a, b) => a + b, 0), 2)} ${COIN}` : "At launch";
   const totalEntries = entries.length ? entries.reduce((a, b) => a + b, 0).toLocaleString("en-US") : "At launch";
 
   const selected = markets.find((m) => m.id === selectedId) ?? markets[0];

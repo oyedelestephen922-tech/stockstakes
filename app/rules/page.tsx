@@ -6,7 +6,7 @@ import { addressUrl, targetChain } from "@/lib/web3/chain";
 
 export const metadata: Metadata = {
   title: "Rules",
-  description: "How StockStakes hourly prediction rounds open, close, settle and pay out.",
+  description: "How ElyStakes hourly prediction rounds open, close, settle and pay out.",
 };
 
 export default function RulesPage() {

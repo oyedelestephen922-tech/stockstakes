@@ -12,6 +12,7 @@ import { heroPreview } from "@/data/rounds";
 import { formatEth, formatRoundId } from "@/lib/format";
 import { MarketPrice, MarketStateTag, hasPriceHistory } from "@/components/ui/MarketPrice";
 import { cn } from "@/lib/cn";
+import { COIN } from "@/lib/web3/chain";
 
 export function HeroCard() {
   const { markets } = useMarkets();
@@ -115,7 +116,7 @@ export function HeroCard() {
 
           {/* stats */}
           <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-[11px] border border-line px-4 py-3.5 sm:grid-cols-4">
-            <Stat label="Your stake" value={`${formatEth(heroPreview.stakeEth)} ETH`} />
+            <Stat label="Your stake" value={`${formatEth(heroPreview.stakeEth)} ${COIN}`} />
             <Stat label="Conviction" value={`${Math.max(yes, no)}%`} valueClassName="text-accent" />
             <Stat label="Round" value={roundLabel} />
             <Stat label="Status" value="PRE-LAUNCH" valueClassName="text-gold" />

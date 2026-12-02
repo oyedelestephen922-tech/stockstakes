@@ -8,6 +8,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Panel } from "@/components/ui/Panel";
 import { LogoMark } from "@/components/brand/Logo";
 import { token, tokenPillars } from "@/data/token";
+import { addressUrl } from "@/lib/web3/chain";
+import { BuybackStats } from "./BuybackStats";
 
 export function Token() {
   const live = Boolean(token.contractAddress);
@@ -37,7 +39,7 @@ export function Token() {
             <h2 className="text-balance text-[38px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[52px] md:text-[60px]">
               One token.
               <br />
-              <span className="text-fg-soft">One growing ecosystem.</span>
+              <span className="text-fg-soft">Bought back with every fee.</span>
             </h2>
             <p className="mt-6 max-w-lg text-[16.5px] leading-relaxed text-fg-soft">{token.description}</p>
 
@@ -88,7 +90,7 @@ export function Token() {
                       {copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? "Copied" : "Copy CA"}
                     </button>
                     <a
-                      href={`https://robinhoodchain.blockscout.com/token/${token.contractAddress}`}
+                      href={addressUrl(token.contractAddress!) ?? "#"}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-line-strong bg-panel-2 text-[14px] font-medium text-fg transition-colors hover:border-fg/40"
@@ -106,6 +108,8 @@ export function Token() {
                     <Lock className="size-4" /> CA Coming Soon
                   </button>
                 )}
+
+                <BuybackStats />
               </div>
               <div className="border-t border-line bg-panel-2/60 px-6 py-3 text-center font-mono text-[10.5px] tracking-wide text-muted">
                 Only trust the address published here. Beware of impersonators.

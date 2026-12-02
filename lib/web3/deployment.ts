@@ -5,15 +5,11 @@ export interface Deployment {
   chainId: number;
   stakesRounds: `0x${string}`;
   stakesOracle: `0x${string}`;
+  /** Receives every fee and buys + burns $STAKES. */
+  stakesBuyback: `0x${string}`;
   /** Block StakesRounds was deployed in — the earliest block worth scanning for events. */
   deployBlock: number;
 }
 
 export const deployments: Record<number, Deployment> = {
-  4663: {
-    chainId: 4663,
-    stakesRounds: "0xb38724290beeafabab1aaa0611f87ae8ccf8b805",
-    stakesOracle: "0x6f28AB061F120AC07e88F9DF00072F0895440504",
-    deployBlock: 89216287,
-  },
 };
