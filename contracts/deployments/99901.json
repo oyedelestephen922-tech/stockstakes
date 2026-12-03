@@ -65,5 +65,13 @@
     "block": 15728992,
     "verified": true
   },
-  "updatedAt": "2026-12-02T21:59:36.691Z"
+  "updatedAt": "2026-12-03T15:01:45.367Z",
+  "StakesAirdrop": {
+    "constructorArgs": [
+      "0xD9820448350674187B72AF5C11a66c5CffC20B9E"
+    ],
+    "address": "0x7c89698022ef20d6056ff05e349a79a0ddfcf9ed",
+    "block": 16312251,
+    "verified": true
+  }
 }

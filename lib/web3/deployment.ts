@@ -19,7 +19,7 @@ export const deployments: Record<number, Deployment> = {
     stakesRounds: "0x971e56006ae899663b312767f19c9a37f99838ce",
     stakesOracle: "0x1baa5c310c2db810ee03f086805e0f1fd10d3d2a",
     stakesBuyback: "0x3ad43dddbd0ff64c87b63578a1cae4f3c250cdb1",
-    stakesAirdrop: "0x0000000000000000000000000000000000000000",
+    stakesAirdrop: "0x7c89698022ef20d6056ff05e349a79a0ddfcf9ed",
     deployBlock: 15728992,
   },
 };
