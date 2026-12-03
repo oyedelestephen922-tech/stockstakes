@@ -11,7 +11,7 @@
  */
 
 export const FRESH_SECONDS = 6 * 60;
-const UA = "Mozilla/5.0 (compatible; StockStakesKeeper/1.0; +https://stockstakes.fun)";
+const UA = "Mozilla/5.0 (compatible; ElyStakesKeeper/1.0; +https://www.elystakes.lol)";
 const TIMEOUT_MS = 10_000;
 
 export type Fetch = (url: string) => Promise<unknown>;

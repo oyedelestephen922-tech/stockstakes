@@ -9,7 +9,8 @@ export const site = {
   title: "ElyStakes — Make Your Call. Put Your Stake Behind It.",
   description:
     "ElyStakes is an on-chain prediction platform on Elysium where you set market probabilities, stake HYPE behind your conviction, and compete to make better-calibrated calls.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://stockstakes.fun",
+  // The bare domain elystakes.lol redirects here (set in Vercel → Domains), so this is the canonical address.
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.elystakes.lol",
   social: {
     // Set these when the accounts exist. Null links render as "coming soon".
     x: "https://x.com/ElyStakes" as string | null,

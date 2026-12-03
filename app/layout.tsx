@@ -26,7 +26,9 @@ export const metadata: Metadata = {
     title: site.title,
     description: site.description,
     url: "/",
+    locale: "en_US",
   },
+  alternates: { canonical: "/" },
   twitter: {
     card: "summary_large_image",
     site: "@ElyStakes",

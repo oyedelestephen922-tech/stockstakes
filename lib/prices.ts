@@ -14,7 +14,7 @@ import type { LiveQuote, Market } from "@/lib/types";
  * price — values are never invented.
  */
 
-const UA = "Mozilla/5.0 (compatible; ElyStakes/1.0; +https://stockstakes.fun)";
+const UA = "Mozilla/5.0 (compatible; ElyStakes/1.0; +https://www.elystakes.lol)";
 const TIMEOUT_MS = 7000;
 const HOUR_S = 3600;
 const BATCH = 20;

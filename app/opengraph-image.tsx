@@ -53,7 +53,7 @@ export default function OpengraphImage() {
           </span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#7d838c" }}>
-          <span>Hourly rounds · On-chain settlement</span>
+          <span>Hourly rounds on Elysium · elystakes.lol</span>
           <span style={{ color: "#d9b26a" }}>$STAKES</span>
         </div>
       </div>
