@@ -7,6 +7,8 @@ export interface Deployment {
   stakesOracle: `0x${string}`;
   /** Receives every fee and buys + burns $STAKES. */
   stakesBuyback: `0x${string}`;
+  /** Merkle airdrops of $STAKES. */
+  stakesAirdrop: `0x${string}`;
   /** Block StakesRounds was deployed in — the earliest block worth scanning for events. */
   deployBlock: number;
 }
@@ -17,6 +19,7 @@ export const deployments: Record<number, Deployment> = {
     stakesRounds: "0x971e56006ae899663b312767f19c9a37f99838ce",
     stakesOracle: "0x1baa5c310c2db810ee03f086805e0f1fd10d3d2a",
     stakesBuyback: "0x3ad43dddbd0ff64c87b63578a1cae4f3c250cdb1",
+    stakesAirdrop: "0x0000000000000000000000000000000000000000",
     deployBlock: 15728992,
   },
 };

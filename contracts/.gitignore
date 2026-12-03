@@ -10,3 +10,6 @@
 !.env.example
 /deployments/local-*.json
 /verify
+
+# airdrop working files (snapshots, exclude list); the published proofs live in ../public/airdrop
+/airdrop/

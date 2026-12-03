@@ -33,6 +33,7 @@ export const footerLinks = [
   { label: "Rules", href: "/rules" },
   { label: "Safety", href: "/safety" },
   { label: "$STAKES", href: "/#token" },
+  { label: "Airdrop", href: "/airdrop" },
 ] as const;
 
 export const hero = {

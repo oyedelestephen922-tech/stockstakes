@@ -1,12 +1,13 @@
 # ElyStakes contracts
 
-Three contracts on **Elysium** (chain 99901, gas in HYPE), plus the hourly price keeper and buyback runner.
+Four contracts on **Elysium** (chain 99901, gas in HYPE), plus the hourly price keeper and buyback runner.
 
 | Contract | What it does |
 |---|---|
 | `StakesRounds` | Takes HYPE stakes, splits each market's pool by stake × Brier score, pays claims and refunds. Fees can only ever go to `StakesBuyback` (fixed at deploy). |
 | `StakesOracle` | Holds the hourly prices the keeper posts. Makes each wait 1 hour before it is final (the guardian can void it meanwhile), and voids any price not posted within 6 hours. Can check prices against Chainlink feeds, but Elysium has none yet. |
 | `StakesBuyback` | Receives 100% of protocol fees in HYPE, buys $STAKES on a DEX and sends it to the dead address. HYPE can only leave it by buying $STAKES — there is no withdraw. Until $STAKES and a DEX are set, fees simply wait here. |
+| `StakesAirdrop` | Merkle airdrops of $STAKES to players and holders. Each campaign is a fixed recipient list, fully funded when created; people claim on the site's `/airdrop` page. After a campaign's deadline the owner can take back only that campaign's unclaimed part. |
 
 The rules players see are on the site's `/rules` page (`data/legal.ts`) and match these contracts.
 
@@ -40,7 +41,7 @@ npm install
 npm test
 ```
 
-`npm test` should end with `61 passing`.
+`npm test` should end with `71 passing`.
 
 ### 4. Add your keys
 
@@ -124,6 +125,44 @@ Fees build up in `StakesBuyback` from day one. Once $STAKES has a liquid pool ag
 4. When you're sure the token and DEX are right, `npm run buyback -- lock` makes them permanent. **This cannot be undone.**
 
 `npm run buyback -- status` shows the HYPE waiting, total spent and total burned at any time. The site's $STAKES section shows the same numbers live.
+
+---
+
+## Airdrops
+
+**Once: deploy the airdrop contract.** If you deployed before it existed, just run `npm run deploy:contracts` again (type `DEPLOY`). It sees the three live contracts, deploys and verifies only `StakesAirdrop`, and updates `lib\web3\deployment.ts`. Commit and push that.
+
+**Once $STAKES is live:** put its address in `contracts\.env` as `STAKES_TOKEN_ADDRESS`, then:
+
+```bat
+npm run airdrop -- set-token
+```
+
+This is permanent: the airdrop can only ever pay out that token.
+
+**Each airdrop (a "campaign"):**
+
+1. **Snapshot who qualifies.**
+   - Players: `npm run airdrop -- players`, which writes `contracts\airdrop\players.csv` (every wallet and how much HYPE it has staked).
+   - Holders: `npm run airdrop -- holders --from-block <block $STAKES was created> --min 1000`, which writes `holders.csv` (wallets holding at least 1,000 $STAKES).
+   - Contracts (pools, the buyback), the dead address and your team wallets (deployer, keeper, guardian) are left out automatically. Put any other team, treasury or exchange wallets in `contracts\airdrop\exclude.txt`, one per line.
+2. **Build the list.** For example, give out 1,000,000 $STAKES, 40% by stake to players and 60% by balance to holders:
+   ```bat
+   npm run airdrop -- build season-1 --total 1000000 players.csv:40 holders.csv:60
+   ```
+   Open `contracts\airdrop\season-1.csv` and check it. To set amounts by hand instead, make a CSV of `address,amount` and run `npm run airdrop -- build season-1 my-list.csv`.
+3. **Fund and publish it.** The owner wallet must hold the $STAKES for the airdrop:
+   ```bat
+   npm run airdrop -- create season-1 --days 30
+   ```
+4. **Push** so people can claim on elystakes.lol/airdrop:
+   ```bat
+   git add public\airdrop
+   git commit -m "Airdrop season-1"
+   git push
+   ```
+
+`npm run airdrop -- status` shows how much of each campaign has been claimed. After the deadline, `npm run airdrop -- sweep <id>` returns what nobody claimed.
 
 ---
 

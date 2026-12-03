@@ -18,6 +18,8 @@ export default function RulesPage() {
           body: [
             `Round contract (StakesRounds) on ${targetChain.name}: ${contracts.stakesRounds}${addressUrl(contracts.stakesRounds!) ? ` — ${addressUrl(contracts.stakesRounds!)}` : ""}`,
             `Price contract (StakesOracle): ${contracts.stakesOracle}${addressUrl(contracts.stakesOracle!) ? ` — ${addressUrl(contracts.stakesOracle!)}` : ""}`,
+            ...(contracts.stakesBuyback ? [`Buyback & burn contract (StakesBuyback): ${contracts.stakesBuyback}${addressUrl(contracts.stakesBuyback) ? ` — ${addressUrl(contracts.stakesBuyback)}` : ""}`] : []),
+            ...(contracts.stakesAirdrop && !/^0x0+$/.test(contracts.stakesAirdrop) ? [`Airdrop contract (StakesAirdrop): ${contracts.stakesAirdrop}${addressUrl(contracts.stakesAirdrop) ? ` — ${addressUrl(contracts.stakesAirdrop)}` : ""}`] : []),
           ],
         },
       ]

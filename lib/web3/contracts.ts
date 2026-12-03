@@ -9,6 +9,7 @@ export const contracts = {
   stakesRounds: deployment?.stakesRounds ?? null,
   stakesOracle: deployment?.stakesOracle ?? null,
   stakesBuyback: deployment?.stakesBuyback ?? null,
+  stakesAirdrop: deployment?.stakesAirdrop ?? null,
   chainId: targetChainId,
 };
 

@@ -1,5 +1,5 @@
 /**
- * Deploy, configure and verify StakesBuyback + StakesOracle + StakesRounds on Elysium.
+ * Deploy, configure and verify StakesBuyback + StakesAirdrop + StakesOracle + StakesRounds on Elysium.
  *
  *   npm run deploy            → Elysium mainnet (99901)
  *   npm run deploy:testnet    → Elysium testnet (99801)
@@ -48,6 +48,7 @@ interface DeploymentState {
   guardian: Address;
   params: typeof params;
   StakesBuyback: ContractRecord;
+  StakesAirdrop: ContractRecord;
   StakesOracle: ContractRecord;
   StakesRounds: ContractRecord;
   updatedAt: string;
@@ -110,8 +111,9 @@ const fromJson = (t: string) =>
 
 const state: DeploymentState = existsSync(stateFile)
   ? fromJson(readFileSync(stateFile, "utf8"))
-  : { chainId, network: networkName, deployer, owner, keeper, guardian, params, StakesBuyback: {}, StakesOracle: {}, StakesRounds: {}, updatedAt: "" };
+  : { chainId, network: networkName, deployer, owner, keeper, guardian, params, StakesBuyback: {}, StakesAirdrop: {}, StakesOracle: {}, StakesRounds: {}, updatedAt: "" };
 state.StakesBuyback ??= {};
+state.StakesAirdrop ??= {};
 
 function save() {
   state.updatedAt = new Date().toISOString();
@@ -180,7 +182,7 @@ async function hasCode(address: Address) {
   return Boolean(code && code !== "0x");
 }
 
-async function ensureDeployed(name: "StakesBuyback" | "StakesOracle" | "StakesRounds", args: unknown[]): Promise<Address> {
+async function ensureDeployed(name: "StakesBuyback" | "StakesAirdrop" | "StakesOracle" | "StakesRounds", args: unknown[]): Promise<Address> {
   const rec = state[name];
   if (rec.address && (await hasCode(rec.address))) {
     console.log(`  • ${name} already at ${rec.address}`);
@@ -229,6 +231,7 @@ console.log("1/5 Contracts");
 const buybackArgs = [owner, keeper, parseEther(params.maxPerBuybackEth)];
 const buybackAddress = await ensureDeployed("StakesBuyback", buybackArgs);
 stopIfAsked("buyback");
+const airdropAddress = await ensureDeployed("StakesAirdrop", [owner]);
 
 const oracleArgs = [
   owner,
@@ -323,12 +326,20 @@ if (await buyback.read.configLocked()) {
     : `  • buying $STAKES ${t} through ${r}`);
 }
 
+{
+  const airdrop = await viem.getContractAt("StakesAirdrop", airdropAddress);
+  const t = getAddress(await airdrop.read.token());
+  if (t !== zero) console.log(`  • airdrop token: ${t}`);
+  else if (stakesToken && ownerIsDeployer) await confirm(await airdrop.write.setToken([stakesToken]), `airdrop token → ${stakesToken} (permanent)`);
+  else console.log("  • airdrop: token not set yet (npm run airdrop -- set-token once $STAKES is live)");
+}
+
 // ------------------------------------------------------------------ 5. verify
 console.log("5/5 Verify on the Elysium explorer");
 if (simulated) {
   console.log("  • skipped (local simulation)");
 } else {
-  for (const name of ["StakesBuyback", "StakesOracle", "StakesRounds"] as const) {
+  for (const name of ["StakesBuyback", "StakesAirdrop", "StakesOracle", "StakesRounds"] as const) {
     const rec = state[name];
     if (rec.verified) {
       console.log(`  • ${name} already verified`);
@@ -385,6 +396,7 @@ const site = exportSiteFiles();
 console.log(`
 Done.
   StakesBuyback ${buybackAddress}
+  StakesAirdrop ${airdropAddress}
   StakesOracle  ${oracleAddress}
   StakesRounds  ${roundsAddress}
   Saved         ${stateFile.pathname.replace(/^\//, "")}

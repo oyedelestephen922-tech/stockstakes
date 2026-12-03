@@ -9,7 +9,7 @@ import {
   parseEther,
   type Hash,
 } from "viem";
-import { stakesRoundsAbi } from "./abis";
+import { stakesAirdropAbi, stakesRoundsAbi } from "./abis";
 import { announceTx, publicClient } from "./client";
 import { COIN, deployment, explorerUrl, marketKey, rpcUrl, targetChain, targetChainId } from "./chain";
 import { readChainId } from "./injected";
@@ -95,6 +95,7 @@ async function ensureChain(provider: Eip1193Provider) {
 async function send(
   ctx: WriteContext,
   call: { functionName: "enter" | "claim" | "claimMany"; args: readonly unknown[]; value?: bigint },
+  target?: { address: `0x${string}`; abi: readonly unknown[] },
 ): Promise<TxResult> {
   if (!deployment) {
     return { status: "unavailable", reason: "Round contracts are not live yet. No transaction was sent and nothing left your wallet." };
@@ -108,8 +109,8 @@ async function send(
     // The three calls share one code path, so the ABI-specific typing is relaxed here.
     const { request } = await publicClient().simulateContract({
       account,
-      address: deployment.stakesRounds,
-      abi: stakesRoundsAbi,
+      address: target?.address ?? deployment.stakesRounds,
+      abi: target?.abi ?? stakesRoundsAbi,
       functionName: call.functionName,
       args: call.args,
       ...(call.value !== undefined ? { value: call.value } : {}),
@@ -152,4 +153,19 @@ export function claimEntries(ctx: WriteContext, items: { round: number; marketId
     functionName: "claimMany",
     args: [items.map((i) => BigInt(i.round)), items.map((i) => marketKey(i.marketId))],
   });
+}
+
+/** Claim a $STAKES airdrop allocation. Tokens go to `account` (the listed wallet). */
+export function claimAirdrop(
+  ctx: WriteContext,
+  c: { campaignId: number; index: number; account: `0x${string}`; amount: bigint; proof: `0x${string}`[] },
+): Promise<TxResult> {
+  if (!deployment?.stakesAirdrop || /^0x0+$/.test(deployment.stakesAirdrop)) {
+    return Promise.resolve({ status: "unavailable", reason: "The airdrop contract isn't live yet." });
+  }
+  return send(
+    ctx,
+    { functionName: "claim", args: [BigInt(c.campaignId), BigInt(c.index), c.account, c.amount, c.proof] },
+    { address: deployment.stakesAirdrop, abi: stakesAirdropAbi },
+  );
 }

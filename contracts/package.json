@@ -24,6 +24,10 @@
     "deploy:local": "hardhat run scripts/deploy.ts --network localhost",
     "keeper": "node keeper/run.ts",
     "buyback": "node scripts/buyback.ts",
+    "airdrop": "node scripts/airdrop.ts",
     "preflight": "node scripts/preflight.ts"
+  },
+  "dependencies": {
+    "@openzeppelin/merkle-tree": "^1.0.8"
   }
 }
