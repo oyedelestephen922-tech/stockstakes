@@ -132,7 +132,7 @@ async function send(
   }
 }
 
-/** Enter `round` on a market: YES probability 0–100, stake in the native coin (HYPE). */
+/** Enter `round` on a market: YES probability 0–100, stake in the native coin (ETH). */
 export function placeStake(
   ctx: WriteContext,
   draft: { round: number; marketId: string; yes: number; stakeEth: number },

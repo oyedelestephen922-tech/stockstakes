@@ -4,8 +4,8 @@
  *   node keeper/run.ts              post missing prices
  *   DRY_RUN=1 node keeper/run.ts    fetch and report only, no transactions
  *
- * Env: KEEPER_PRIVATE_KEY (required unless DRY_RUN), CHAIN_ID (default 99901, Elysium),
- *      RPC_URL (optional; defaults to Elysium's public RPC).
+ * Env: KEEPER_PRIVATE_KEY (required unless DRY_RUN), CHAIN_ID (default 57073, Ink),
+ *      RPC_URL (optional; defaults to Ink's public RPC).
  *
  * Exits non-zero when a transaction fails, the wallet is out of gas, or even
  * ETH (which trades 24/7) has no price — so GitHub emails the repo owner.
@@ -25,14 +25,14 @@ try {
   // no .env file — fine
 }
 
-const LOW_BALANCE = 20_000_000_000_000_000n; // 0.02 HYPE
+const LOW_BALANCE = 2_000_000_000_000_000n; // 0.002 ETH
 
 const chainId = Number(process.env.CHAIN_ID || DEFAULT_CHAIN_ID);
 const chain: Chain | undefined = chainsById[chainId];
 if (!chain) throw new Error(`Unsupported CHAIN_ID ${chainId}`);
 const deployment = deployments[chainId];
 if (!deployment) {
-  console.log(`ElyStakes is not deployed on chain ${chainId} yet (lib/web3/deployment.ts). Nothing to do.`);
+  console.log(`StakeInks is not deployed on chain ${chainId} yet (lib/web3/deployment.ts). Nothing to do.`);
   process.exit(0);
 }
 
@@ -40,6 +40,14 @@ const dryRun = process.env.DRY_RUN === "1";
 // Public RPCs rate-limit bursts; retry with growing waits (viem backs off exponentially from retryDelay).
 const transport = http(rpcFromEnv(), { retryCount: 5, retryDelay: 1500 });
 const publicClient = createPublicClient({ chain, transport }) as PublicClient;
+
+// Stop if the RPC belongs to a different chain (e.g. an old RPC_URL secret left over from Elysium).
+{
+  const rpcChainId = await publicClient.getChainId();
+  if (rpcChainId !== chainId) {
+    throw new Error(`The RPC is for chain ${rpcChainId}, but this runs on chain ${chainId} (${chain.name}). Fix RPC_URL / INK_RPC_URL.`);
+  }
+}
 
 const key = process.env.KEEPER_PRIVATE_KEY?.trim();
 if (!key && !dryRun) throw new Error("KEEPER_PRIVATE_KEY is not set (GitHub → Settings → Secrets and variables → Actions).");
@@ -49,12 +57,12 @@ const walletClient = account ? createWalletClient({ account, chain, transport })
 let failed = false;
 if (account) {
   const balance = await publicClient.getBalance({ address: account.address });
-  console.log(`Keeper ${account.address} on ${chain.name}, balance ${formatEther(balance)} HYPE`);
+  console.log(`Keeper ${account.address} on ${chain.name}, balance ${formatEther(balance)} ETH`);
   if (balance === 0n && !dryRun) {
-    console.error("! The keeper wallet has no HYPE for gas on Elysium. Send it about 0.1 HYPE.");
+    console.error("! The keeper wallet has no ETH for gas on Ink. Send it about 0.01 ETH.");
     process.exit(1);
   }
-  if (balance < LOW_BALANCE) console.warn("! Keeper balance is low — top it up soon (about 0.1 HYPE).");
+  if (balance < LOW_BALANCE) console.warn("! Keeper balance is low — top it up soon (about 0.01 ETH).");
 }
 
 const result = await runKeeper({

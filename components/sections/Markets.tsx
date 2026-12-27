@@ -122,7 +122,7 @@ export function Markets() {
           index="04"
           eyebrow="Markets"
           title="Markets on the board"
-          body={`${markets.length} markets: major US stocks, ETFs and ETH, staked in ${COIN} on Elysium. Prices update live every 30 seconds.`}
+          body={`${markets.length} markets: major US stocks, ETFs and ETH, staked in ${COIN} on Ink. Prices update live every 30 seconds.`}
           aside={
             <StatusPill
               status={status === "live" ? "api" : "pending"}

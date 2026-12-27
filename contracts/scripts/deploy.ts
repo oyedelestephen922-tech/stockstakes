@@ -1,8 +1,8 @@
 /**
- * Deploy, configure and verify StakesBuyback + StakesAirdrop + StakesOracle + StakesRounds on Elysium.
+ * Deploy, configure and verify StakesBuyback + StakesAirdrop + StakesOracle + StakesRounds on Ink.
  *
- *   npm run deploy            → Elysium mainnet (99901)
- *   npm run deploy:testnet    → Elysium testnet (99801)
+ *   npm run deploy            → Ink mainnet (57073)
+ *   npm run deploy:testnet    → Ink Sepolia testnet (763373)
  *
  * StakesBuyback is deployed first and fixed into StakesRounds as its fee sink,
  * so 100% of protocol fees can only ever go to buying and burning $STAKES.
@@ -20,7 +20,7 @@
 import hre, { network } from "hardhat";
 import { verifyContract } from "@nomicfoundation/hardhat-verify/verify";
 import { createInterface } from "node:readline/promises";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { getAddress, isAddress, parseAbi, parseEther, type Address, type Hash, type Hex } from "viem";
 import { privateKeyToAddress } from "viem/accounts";
 import { boardMarkets } from "../config/markets.ts";
@@ -28,7 +28,7 @@ import { chainlinkFeeds } from "../config/chainlink.ts";
 import { params } from "../config/params.ts";
 import { exportSiteFiles } from "./export-site.ts";
 
-const LIVE_CHAINS: Record<number, string> = { 99901: "Elysium", 99801: "Elysium Testnet" };
+const LIVE_CHAINS: Record<number, string> = { 57073: "Ink", 763373: "Ink Sepolia" };
 const CHUNK = 40;
 
 interface ContractRecord {
@@ -63,7 +63,7 @@ const chainId = await publicClient.getChainId();
 const simulated = networkConfig.type === "edr-simulated" || networkName === "localhost";
 
 if (!simulated && !LIVE_CHAINS[chainId]) {
-  throw new Error(`Refusing to deploy: chain ${chainId} is not Elysium (99901) or its testnet (99801).`);
+  throw new Error(`Refusing to deploy: chain ${chainId} is not Ink (57073) or Ink Sepolia (763373).`);
 }
 
 // ------------------------------------------------------------------ roles
@@ -100,6 +100,26 @@ if (!simulated && keeper === deployer) {
   throw new Error("KEEPER_ADDRESS must be a separate wallet from the deployer (its key goes into GitHub).");
 }
 
+// Ink uses brand-new wallets. Refuse any wallet from an earlier deployment (Elysium, Robinhood Chain).
+if (!simulated) {
+  const archiveDir = new URL("../deployments/archive/", import.meta.url);
+  const old = new Map<string, string>();
+  if (existsSync(archiveDir)) {
+    for (const f of readdirSync(archiveDir).filter((f) => f.endsWith(".json"))) {
+      const rec = JSON.parse(readFileSync(new URL(f, archiveDir), "utf8"));
+      for (const role of ["deployer", "owner", "keeper", "guardian"]) {
+        if (typeof rec[role] === "string" && isAddress(rec[role])) old.set(getAddress(rec[role]), `${role} in ${f}`);
+      }
+    }
+  }
+  for (const [role, addr] of Object.entries({ deployer, owner, keeper, guardian })) {
+    const was = old.get(addr);
+    if (was) {
+      throw new Error(`The ${role} wallet ${addr} was already used before (${was}). Use a new wallet: update contracts/.env.`);
+    }
+  }
+}
+
 // ------------------------------------------------------------------ state
 const stateDir = new URL("../deployments/", import.meta.url);
 const stateFile = new URL(simulated ? `local-${chainId}.json` : `${chainId}.json`, stateDir);
@@ -128,7 +148,7 @@ function stopIfAsked(step: string) {
   }
 }
 
-const eth = (wei: bigint) => `${Number(wei) / 1e18} HYPE`;
+const eth = (wei: bigint) => `${Number(wei) / 1e18} ETH`;
 
 function optionalAddress(name: string): Address | undefined {
   const v = process.env[name]?.trim();
@@ -143,7 +163,7 @@ const dexRouter = optionalAddress("DEX_ROUTER_ADDRESS");
 const balance = await publicClient.getBalance({ address: deployer });
 const resuming = Boolean(state.StakesBuyback.address || state.StakesBuyback.pendingTx || state.StakesOracle.address);
 console.log(`
-ElyStakes deploy — ${simulated ? `LOCAL SIMULATION (${networkName}, chain ${chainId})` : `${LIVE_CHAINS[chainId]} (chain ${chainId})`}
+StakeInks deploy — ${simulated ? `LOCAL SIMULATION (${networkName}, chain ${chainId})` : `${LIVE_CHAINS[chainId]} (chain ${chainId})`}
 ${resuming ? "Resuming a previous run.\n" : ""}
   Deployer   ${deployer}   balance ${eth(balance)}
   Owner      ${owner}
@@ -151,13 +171,13 @@ ${resuming ? "Resuming a previous run.\n" : ""}
   Guardian   ${guardian}
 
   Markets    ${boardMarkets.length} (Chainlink checks on ${Object.keys(chainlinkFeeds[chainId] ?? {}).length})
-  Stakes     ${params.minStakeEth}–${params.maxStakeEth} HYPE, fee ${params.feeBps / 100}% of profit → 100% buyback & burn
+  Stakes     ${params.minStakeEth}–${params.maxStakeEth} ETH, fee ${params.feeBps / 100}% of profit → 100% buyback & burn
   $STAKES    ${stakesToken ?? "not set yet (buyback holds fees until it is)"}
   DEX router ${dexRouter ?? "not set yet"}
   Prices     final after ${params.challengeWindowSeconds / 60} min, void if not posted within ${params.postDeadlineSeconds / 3600} h
 `);
 
-if (balance === 0n) throw new Error("The deployer wallet has no HYPE on Elysium for gas.");
+if (balance === 0n) throw new Error("The deployer wallet has no ETH on Ink for gas.");
 
 if (!simulated && process.env.DEPLOY_CONFIRM !== "DEPLOY") {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -335,7 +355,7 @@ if (await buyback.read.configLocked()) {
 }
 
 // ------------------------------------------------------------------ 5. verify
-console.log("5/5 Verify on the Elysium explorer");
+console.log("5/5 Verify on the Ink explorer");
 if (simulated) {
   console.log("  • skipped (local simulation)");
 } else {
@@ -357,7 +377,7 @@ if (simulated) {
       console.log(`  ! ${name} not verified yet: ${(err as Error).message.split("\n")[0]}`);
       const file = await writeManualVerifyFile(name, rec);
       console.log("    The contracts work regardless. Re-run the same command later to retry, or verify by hand:");
-      console.log(`    https://elysium.kinetiq.xyz/verify-contract → "Standard JSON input", upload ${file}`);
+      console.log(`    https://explorer.inkonchain.com/contract-verification → "Standard JSON input", upload ${file}`);
     }
   }
 }

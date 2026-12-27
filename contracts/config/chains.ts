@@ -1,25 +1,19 @@
-import { defineChain, type Chain } from "viem";
-import { hardhat } from "viem/chains";
+import type { Chain } from "viem";
+import { hardhat, ink, inkSepolia } from "viem/chains";
 
 /**
- * Elysium — Kinetiq's Arbitrum Orbit L2 that settles to HyperEVM. Gas is HYPE.
- * (Not the unrelated Vulcan Forged "Elysium", chains 1338/1339, which viem also
- * ships under that name — so it's defined here rather than imported.)
- * Docs: https://elysium.kinetiq.xyz/docs/connecting-to-elysium
+ * Ink — Kraken's OP Stack L2 on Ethereum. Gas and stakes are in ETH.
+ * viem's built-in definitions: chain 57073 (mainnet) and 763373 (Ink Sepolia testnet),
+ * public RPC https://rpc-gel.inkonchain.com, explorer https://explorer.inkonchain.com,
+ * Multicall3 at 0xcA11bde05977b3631167028862bE2a173976CA11.
+ * Docs: https://docs.inkonchain.com
  */
-export const elysium = defineChain({
-  id: 99901,
-  name: "Elysium",
-  nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 },
-  rpcUrls: { default: { http: ["https://rpc.elysium.kinetiq.xyz"] } },
-  blockExplorers: { default: { name: "Elysium Explorer", url: "https://elysium.kinetiq.xyz/explorer" } },
-  // No multicall3 entry on purpose: its mainnet address isn't published yet, so reads go one by one.
-});
+export { ink, inkSepolia };
 
 // 31337 = a local `npx hardhat node`, for rehearsing the deploy, keeper and buyback.
-export const chainsById: Record<number, Chain> = { 99901: elysium, 31337: hardhat };
+export const chainsById: Record<number, Chain> = { 57073: ink, 763373: inkSepolia, 31337: hardhat };
 
-export const DEFAULT_CHAIN_ID = 99901;
+export const DEFAULT_CHAIN_ID = 57073;
 
 /** RPC override from env (an Alchemy URL is more reliable than the shared public RPC). */
-export const rpcFromEnv = () => process.env.RPC_URL || process.env.ELYSIUM_RPC_URL || undefined;
+export const rpcFromEnv = () => process.env.RPC_URL || process.env.INK_RPC_URL || undefined;

@@ -1,5 +1,5 @@
 {
-  "name": "elystakes-contracts",
+  "name": "stakeinks-contracts",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -17,8 +17,8 @@
     "test": "hardhat test",
     "test:sol": "hardhat test solidity",
     "typecheck": "hardhat build && tsc --noEmit",
-    "deploy": "hardhat run --build-profile production scripts/deploy.ts --network elysium",
-    "deploy:testnet": "hardhat run --build-profile production scripts/deploy.ts --network elysiumTestnet",
+    "deploy": "hardhat run --build-profile production scripts/deploy.ts --network ink",
+    "deploy:testnet": "hardhat run --build-profile production scripts/deploy.ts --network inkSepolia",
     "export:site": "node scripts/export-site.ts",
     "node": "hardhat node",
     "deploy:local": "hardhat run scripts/deploy.ts --network localhost",

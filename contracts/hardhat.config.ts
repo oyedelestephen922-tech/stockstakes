@@ -8,12 +8,13 @@ try {
   // no .env — fine for tests
 }
 
-// Elysium (Kinetiq's Arbitrum Orbit L2 on HyperEVM). Gas is HYPE.
-// The public RPC is shared and rate-limited; for the deploy, an Alchemy URL in ELYSIUM_RPC_URL is more reliable.
-const MAINNET_RPC = process.env.ELYSIUM_RPC_URL || "https://rpc.elysium.kinetiq.xyz";
-const MAINNET_EXPLORER = process.env.ELYSIUM_EXPLORER_URL || "https://elysium.kinetiq.xyz/explorer";
-const MAINNET_VERIFY_API = process.env.ELYSIUM_VERIFY_API_URL || "https://elysium.kinetiq.xyz/api/verify";
-const TESTNET_EXPLORER = "https://test-explorer.elysium.kinetiq.xyz";
+// Ink (Kraken's OP Stack L2 on Ethereum). Gas is ETH.
+// The public RPC is shared and rate-limited; for the deploy, an Alchemy URL in INK_RPC_URL is more reliable.
+const MAINNET_RPC = process.env.INK_RPC_URL || "https://rpc-gel.inkonchain.com";
+const MAINNET_EXPLORER = process.env.INK_EXPLORER_URL || "https://explorer.inkonchain.com";
+const MAINNET_VERIFY_API = process.env.INK_VERIFY_API_URL || "https://explorer.inkonchain.com/api";
+const TESTNET_RPC = process.env.INK_SEPOLIA_RPC_URL || "https://rpc-gel-sepolia.inkonchain.com";
+const TESTNET_EXPLORER = "https://explorer-sepolia.inkonchain.com";
 
 export default defineConfig({
   plugins: [hardhatToolboxViemPlugin],
@@ -33,18 +34,18 @@ export default defineConfig({
     },
   },
   chainDescriptors: {
-    99901: {
-      name: "Elysium",
+    57073: {
+      name: "Ink",
       chainType: "generic",
       blockExplorers: {
-        blockscout: { name: "Elysium Explorer", url: MAINNET_EXPLORER, apiUrl: MAINNET_VERIFY_API },
+        blockscout: { name: "Ink Explorer", url: MAINNET_EXPLORER, apiUrl: MAINNET_VERIFY_API },
       },
     },
-    99801: {
-      name: "Elysium Testnet",
+    763373: {
+      name: "Ink Sepolia",
       chainType: "generic",
       blockExplorers: {
-        blockscout: { name: "Elysium Testnet Explorer", url: TESTNET_EXPLORER, apiUrl: `${TESTNET_EXPLORER}/api` },
+        blockscout: { name: "Ink Sepolia Explorer", url: TESTNET_EXPLORER, apiUrl: `${TESTNET_EXPLORER}/api` },
       },
     },
   },
@@ -55,16 +56,16 @@ export default defineConfig({
       chainType: "generic",
       url: "http://127.0.0.1:8545",
     },
-    elysium: {
+    ink: {
       type: "http",
       chainType: "generic",
       url: MAINNET_RPC,
       accounts: [configVariable("DEPLOYER_PRIVATE_KEY")],
     },
-    elysiumTestnet: {
+    inkSepolia: {
       type: "http",
       chainType: "generic",
-      url: configVariable("ELYSIUM_TESTNET_RPC_URL"), // from the Elysium docs or your Alchemy dashboard
+      url: TESTNET_RPC,
       accounts: [configVariable("DEPLOYER_PRIVATE_KEY")],
     },
   },

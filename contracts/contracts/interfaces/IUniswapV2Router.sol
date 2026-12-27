@@ -3,7 +3,7 @@ pragma solidity 0.8.34;
 
 /// @notice The part of a Uniswap-V2-style router StakesBuyback uses.
 interface IUniswapV2Router {
-    /// @return The wrapped native coin (WHYPE on Elysium).
+    /// @return The wrapped native coin (WETH on Ink).
     function WETH() external view returns (address);
 
     function swapExactETHForTokensSupportingFeeOnTransferTokens(

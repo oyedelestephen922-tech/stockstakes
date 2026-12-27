@@ -9,7 +9,7 @@ import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProo
 
 /**
  * @title StakesAirdrop
- * @notice Merkle airdrops of $STAKES to ElyStakes players and $STAKES holders.
+ * @notice Merkle airdrops of $STAKES to StakeInks players and $STAKES holders.
  *
  * Each campaign is one recipient list, published as a Merkle root. A recipient
  * (or anyone on their behalf) claims with a proof; tokens always go to the

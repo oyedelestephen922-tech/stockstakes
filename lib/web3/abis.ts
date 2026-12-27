@@ -1664,7 +1664,7 @@ export const stakesBuybackAbi = [
       {
         "indexed": false,
         "internalType": "uint256",
-        "name": "hypeIn",
+        "name": "ethIn",
         "type": "uint256"
       },
       {

@@ -9,10 +9,10 @@ import {IUniswapV2Router} from "./interfaces/IUniswapV2Router.sol";
 
 /**
  * @title StakesBuyback
- * @notice Receives every ElyStakes protocol fee (in HYPE) and uses it to buy
+ * @notice Receives every StakeInks protocol fee (in ETH) and uses it to buy
  *         $STAKES on a DEX and burn it.
  *
- * - HYPE can only leave this contract by buying $STAKES. There is no withdraw.
+ * - ETH can only leave this contract by buying $STAKES. There is no withdraw.
  * - Bought $STAKES goes straight to the dead address, so it is out of
  *   circulation the moment the swap lands.
  * - Until $STAKES and a DEX are set, fees simply build up here. The owner sets
@@ -28,16 +28,16 @@ contract StakesBuyback is Ownable2Step, ReentrancyGuard {
 
     /// @notice $STAKES. Zero until it is set.
     IERC20 public token;
-    /// @notice Uniswap-V2-style router used to buy $STAKES with HYPE. Zero until it is set.
+    /// @notice Uniswap-V2-style router used to buy $STAKES with ETH. Zero until it is set.
     IUniswapV2Router public router;
     /// @notice Besides the owner, the one address allowed to run buybacks.
     address public operator;
-    /// @notice Most HYPE spent in a single buyback.
+    /// @notice Most ETH spent in a single buyback.
     uint256 public maxPerBuyback;
     /// @notice Once true, `token` and `router` can never change.
     bool public configLocked;
 
-    uint256 public totalSpent; // HYPE spent on buybacks
+    uint256 public totalSpent; // ETH spent on buybacks
     uint256 public totalBurned; // $STAKES sent to the dead address by this contract
 
     event Received(address indexed from, uint256 amount);
@@ -46,7 +46,7 @@ contract StakesBuyback is Ownable2Step, ReentrancyGuard {
     event OperatorSet(address indexed operator);
     event MaxPerBuybackSet(uint256 amount);
     event ConfigLocked(address token, address router);
-    event BoughtAndBurned(uint256 hypeIn, uint256 stakesBurned);
+    event BoughtAndBurned(uint256 ethIn, uint256 stakesBurned);
     event HeldBurned(uint256 stakesBurned);
     event Rescued(address indexed token, address indexed to, uint256 amount);
 
@@ -81,8 +81,8 @@ contract StakesBuyback is Ownable2Step, ReentrancyGuard {
     }
 
     /**
-     * @notice Spend HYPE from this contract on $STAKES and burn it.
-     * @param amountIn      HYPE to spend; 0 means "as much as allowed" (balance, capped by maxPerBuyback).
+     * @notice Spend ETH from this contract on $STAKES and burn it.
+     * @param amountIn      ETH to spend; 0 means "as much as allowed" (balance, capped by maxPerBuyback).
      * @param minStakesOut  The swap reverts if fewer $STAKES than this would be burned (price protection).
      * @return burned       $STAKES that reached the dead address.
      */
@@ -158,7 +158,7 @@ contract StakesBuyback is Ownable2Step, ReentrancyGuard {
         emit MaxPerBuybackSet(amount);
     }
 
-    /// @notice Return some other ERC-20 sent here by mistake. Never $STAKES, and never HYPE.
+    /// @notice Return some other ERC-20 sent here by mistake. Never $STAKES, and never ETH.
     function rescueToken(IERC20 other, address to) external onlyOwner nonReentrant {
         if (address(other) == address(token) || to == address(0)) revert InvalidParam();
         uint256 amount = other.balanceOf(address(this));

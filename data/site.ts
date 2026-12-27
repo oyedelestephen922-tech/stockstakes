@@ -3,12 +3,12 @@
  */
 
 export const site = {
-  name: "ElyStakes",
+  name: "StakeInks",
   ticker: "$STAKES",
   tagline: "Make your call. Put your stake behind it.",
-  title: "ElyStakes — Make Your Call. Put Your Stake Behind It.",
+  title: "StakeInks — Make Your Call. Put Your Stake Behind It.",
   description:
-    "ElyStakes is an on-chain prediction platform on Elysium where you set market probabilities, stake HYPE behind your conviction, and compete to make better-calibrated calls.",
+    "StakeInks is an on-chain prediction platform on Ink where you set market probabilities, stake ETH behind your conviction, and compete to make better-calibrated calls.",
   // The bare domain elystakes.lol redirects here (set in Vercel → Domains), so this is the canonical address.
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.elystakes.lol",
   social: {
@@ -37,9 +37,9 @@ export const footerLinks = [
 ] as const;
 
 export const hero = {
-  status: "Hourly rounds · Built on Elysium",
+  status: "Hourly rounds · Built on Ink",
   headline: ["Make your call.", "Put your stake behind it."],
-  body: "ElyStakes turns market predictions into hourly on-chain rounds. Set your probabilities, stake HYPE behind your conviction, and earn when your predictions outperform the room.",
+  body: "StakeInks turns market predictions into hourly on-chain rounds. Set your probabilities, stake ETH behind your conviction, and earn when your predictions outperform the room.",
   secondary:
     "Every round asks what happens next across major markets. You decide the probabilities. Your stake follows your conviction. The chain handles settlement.",
   primaryCta: { label: "Enter the Round", href: "/#play" },
@@ -55,7 +55,7 @@ export const steps = [
   {
     n: "02",
     title: "Stake",
-    body: "Put HYPE behind your conviction before the round closes.",
+    body: "Put ETH behind your conviction before the round closes.",
   },
   {
     n: "03",
@@ -72,8 +72,8 @@ export const steps = [
 export const thesis = {
   title: "Conviction has a price.",
   paragraphs: [
-    "ElyStakes is built around one simple idea: predictions mean more when you have something behind them.",
-    "Every round lets you express your view with probabilities and put HYPE behind that conviction. The goal isn't to guess randomly. It's to consistently make better-calibrated calls than the room.",
+    "StakeInks is built around one simple idea: predictions mean more when you have something behind them.",
+    "Every round lets you express your view with probabilities and put ETH behind that conviction. The goal isn't to guess randomly. It's to consistently make better-calibrated calls than the room.",
   ],
   features: [
     {
@@ -97,7 +97,7 @@ export const thesis = {
 export const safety = {
   title: "Know what you're staking on.",
   intro:
-    "Staking HYPE carries real risk. Here is what ElyStakes commits to — and what you should expect from any prediction platform.",
+    "Staking ETH carries real risk. Here is what StakeInks commits to — and what you should expect from any prediction platform.",
   principles: [
     {
       key: "rules",
@@ -132,7 +132,7 @@ export const safety = {
     {
       key: "addresses",
       title: "No invented addresses",
-      body: "$STAKES has no official contract address on Elysium yet. Until one is published on this site and by @ElyStakes, any address you are shown is fake.",
+      body: "$STAKES has no official contract address on Ink yet. Until one is published on this site and by @ElyStakes, any address you are shown is fake.",
     },
   ],
 } as const;

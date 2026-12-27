@@ -12,7 +12,7 @@
  * worse than params.buybackSlippageBps below the router's own quote.
  *
  * Env: KEEPER_PRIVATE_KEY (run) or DEPLOYER_PRIVATE_KEY (setup / lock),
- *      RPC_URL / ELYSIUM_RPC_URL, CHAIN_ID (default 99901).
+ *      RPC_URL / INK_RPC_URL, CHAIN_ID (default 57073).
  */
 import { createPublicClient, createWalletClient, formatEther, getAddress, http, isAddress, parseAbi, zeroAddress, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -33,19 +33,27 @@ const chain = chainsById[chainId];
 if (!chain) throw new Error(`Unsupported CHAIN_ID ${chainId}`);
 const d = deployments[chainId];
 if (!d || !d.stakesBuyback || d.stakesBuyback === zeroAddress) {
-  console.log(`ElyStakes isn't deployed on chain ${chainId} yet. Nothing to do.`);
+  console.log(`StakeInks isn't deployed on chain ${chainId} yet. Nothing to do.`);
   process.exit(0);
 }
 
 const transport = http(rpcFromEnv(), { retryCount: 5, retryDelay: 1500 });
 const pub = createPublicClient({ chain, transport });
+
+// Stop if the RPC belongs to a different chain (e.g. an old RPC_URL secret left over from Elysium).
+{
+  const rpcChainId = await pub.getChainId();
+  if (rpcChainId !== chainId) {
+    throw new Error(`The RPC is for chain ${rpcChainId}, but this runs on chain ${chainId} (${chain.name}). Fix RPC_URL / INK_RPC_URL.`);
+  }
+}
 const routerAbi = parseAbi([
   "function WETH() view returns (address)",
   "function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[] amounts)",
 ]);
 const erc20Abi = parseAbi(["function symbol() view returns (string)", "function balanceOf(address) view returns (uint256)"]);
 const buyback = d.stakesBuyback;
-const hype = (wei: bigint) => `${formatEther(wei)} HYPE`;
+const eth = (wei: bigint) => `${formatEther(wei)} ETH`;
 
 function walletFrom(envName: string) {
   const k = process.env[envName]?.trim();
@@ -78,11 +86,11 @@ async function confirm(hash: Hex, what: string) {
 
 const s = await read();
 console.log(`StakesBuyback ${buyback} on ${chain.name}
-  balance       ${hype(s.balance)}   (+ ${hype(s.accrued)} waiting in StakesRounds)
+  balance       ${eth(s.balance)}   (+ ${eth(s.accrued)} waiting in StakesRounds)
   $STAKES       ${s.token === zeroAddress ? "not set" : s.token}
   DEX router    ${s.router === zeroAddress ? "not set" : s.router}${s.locked ? "   (locked)" : ""}
-  per buyback   up to ${hype(s.maxPer)}
-  so far        spent ${hype(s.spent)}, burned ${formatEther(s.burned)} $STAKES
+  per buyback   up to ${eth(s.maxPer)}
+  so far        spent ${eth(s.spent)}, burned ${formatEther(s.burned)} $STAKES
   owner ${s.owner}, operator ${s.operator}
 `);
 
@@ -103,7 +111,7 @@ if (cmd === "setup" || cmd === "lock") {
     await pub
       .readContract({ address: rtr as Address, abi: routerAbi, functionName: "getAmountsOut", args: [10n ** 15n, [weth, tok as Address]] })
       .catch(() => {
-        throw new Error(`The router has no ${sym} / WHYPE pool to quote from. Is liquidity live on this DEX?`);
+        throw new Error(`The router has no ${sym} / WETH pool to quote from. Is liquidity live on this DEX?`);
       });
     console.log(`Token ${tok} is ${sym}; router ${rtr} quotes it against ${weth}.`);
     if (getAddress(tok) !== s.token) await confirm(await w.writeContract({ address: buyback, abi: stakesBuybackAbi, functionName: "setToken", args: [getAddress(tok)] }), "setToken");
@@ -120,7 +128,7 @@ const w = walletFrom(process.env.KEEPER_PRIVATE_KEY ? "KEEPER_PRIVATE_KEY" : "DE
 
 // 1. Push accrued fees to the buyback (anyone may; the destination is fixed on-chain).
 if (s.accrued > 0n) {
-  await confirm(await w.writeContract({ address: d.stakesRounds, abi: stakesRoundsAbi, functionName: "sendFees" }), `sent ${hype(s.accrued)} of fees to the buyback`);
+  await confirm(await w.writeContract({ address: d.stakesRounds, abi: stakesRoundsAbi, functionName: "sendFees" }), `sent ${eth(s.accrued)} of fees to the buyback`);
 }
 
 // 2. Buy and burn, if configured.
@@ -131,14 +139,14 @@ if (s.token === zeroAddress || s.router === zeroAddress) {
 const balance = await pub.getBalance({ address: buyback });
 const amountIn = balance < s.maxPer ? balance : s.maxPer;
 if (amountIn < 10n ** 15n) {
-  console.log("Less than 0.001 HYPE to spend — skipping this run.");
+  console.log("Less than 0.001 ETH to spend — skipping this run.");
   process.exit(0);
 }
 const weth = await pub.readContract({ address: s.router, abi: routerAbi, functionName: "WETH" });
 const amounts = await pub.readContract({ address: s.router, abi: routerAbi, functionName: "getAmountsOut", args: [amountIn, [weth, s.token]] });
 const quote = amounts[amounts.length - 1];
 const minOut = (quote * BigInt(10_000 - params.buybackSlippageBps)) / 10_000n;
-console.log(`Buying with ${hype(amountIn)}: quote ${formatEther(quote)} $STAKES, accepting no less than ${formatEther(minOut)}.`);
+console.log(`Buying with ${eth(amountIn)}: quote ${formatEther(quote)} $STAKES, accepting no less than ${formatEther(minOut)}.`);
 await confirm(
   await w.writeContract({ address: buyback, abi: stakesBuybackAbi, functionName: "buybackAndBurn", args: [amountIn, minOut] }),
   "buyback & burn",

@@ -1,7 +1,7 @@
 /**
  * $STAKES airdrops (StakesAirdrop, Merkle claims).
  *
- *   npm run airdrop -- players                         snapshot ElyStakes players → airdrop/players.csv
+ *   npm run airdrop -- players                         snapshot StakeInks players → airdrop/players.csv
  *   npm run airdrop -- holders [--min 1000]            snapshot $STAKES holders  → airdrop/holders.csv
  *   npm run airdrop -- build <name> --total 1000000 players.csv:40 holders.csv:60
  *                                                      split 1,000,000 $STAKES: 40% by players' stake,
@@ -22,7 +22,7 @@
  * (one address per line) before building.
  *
  * Env (contracts/.env): DEPLOYER_PRIVATE_KEY (owner; for set-token/create/sweep),
- * STAKES_TOKEN_ADDRESS, ELYSIUM_RPC_URL, CHAIN_ID (default 99901).
+ * STAKES_TOKEN_ADDRESS, INK_RPC_URL, CHAIN_ID (default 57073).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import {
@@ -71,6 +71,14 @@ if (!chain) throw new Error(`Unsupported CHAIN_ID ${chainId}`);
 const d = deployments[chainId];
 const transport = http(rpcFromEnv(), { retryCount: 5, retryDelay: 1500 });
 const pub = createPublicClient({ chain, transport });
+
+// Stop if the RPC belongs to a different chain (e.g. an old RPC_URL secret left over from Elysium).
+if (cmd !== "build" && cmd !== undefined && cmd !== "help") {
+  const rpcChainId = await pub.getChainId();
+  if (rpcChainId !== chainId) {
+    throw new Error(`The RPC is for chain ${rpcChainId}, but this runs on chain ${chainId} (${chain.name}). Fix RPC_URL / INK_RPC_URL.`);
+  }
+}
 const erc20 = parseAbi([
   "function balanceOf(address) view returns (uint256)",
   "function approve(address,uint256) returns (bool)",
@@ -164,7 +172,7 @@ function readCsv(file: string): Map<Address, string> {
 
 // ------------------------------------------------------------------ players
 async function snapshotPlayers() {
-  if (!d) throw new Error(`ElyStakes isn't deployed on chain ${chainId}.`);
+  if (!d) throw new Error(`StakeInks isn't deployed on chain ${chainId}.`);
   const event = parseAbiItem("event Entered(uint64 indexed round, bytes32 indexed market, address indexed player, uint256 stake, uint16 yesBps)");
   const from = BigInt(flag("from-block") ?? d.deployBlock ?? 0);
   const to = await pub.getBlockNumber();
@@ -178,7 +186,7 @@ async function snapshotPlayers() {
     .sort((x, y) => (y[1] > x[1] ? 1 : -1))
     .map(([a, v]) => [a, formatUnits(v, 18)] as [string, string]);
   console.log(`${logs.length} stakes from ${rows.length} players.`);
-  writeCsv("players.csv", rows, "address,total_staked_hype");
+  writeCsv("players.csv", rows, "address,total_staked_eth");
 }
 
 // ------------------------------------------------------------------ holders

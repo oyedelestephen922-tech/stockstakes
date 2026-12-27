@@ -4,7 +4,7 @@ import type { Eip1193Provider } from "./types";
  * Supported wallet apps.
  *
  * On mobile, browsers don't have wallet extensions, so connecting works by
- * opening ElyStakes inside the wallet app's built-in browser (via the
+ * opening StakeInks inside the wallet app's built-in browser (via the
  * wallet's official deep link). There the wallet injects its provider and the
  * normal connect flow runs. On desktop the browser extension is used directly.
  *

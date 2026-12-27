@@ -19,7 +19,7 @@ contract StakesBuybackTest is Base {
         super.setUp();
         buyback = new StakesBuyback(owner, operator, 5 ether);
         stakes = new MockToken();
-        router = new MockV2Router(stakes, 1000e18); // 1 HYPE buys 1000 $STAKES
+        router = new MockV2Router(stakes, 1000e18); // 1 ETH buys 1000 $STAKES
         // Real wiring: the round contract's fee sink is the buyback contract.
         rounds = new StakesRounds(owner, oracle, payable(address(buyback)), 300, 60, 0.001 ether, 10 ether);
         bytes32[] memory ms = new bytes32[](1);
@@ -105,9 +105,9 @@ contract StakesBuybackTest is Base {
         assertEq(address(buyback).balance, 1 ether);
     }
 
-    function test_NoWayToWithdrawHype() public {
+    function test_NoWayToWithdrawEth() public {
         vm.deal(address(buyback), 1 ether);
-        // the only payable exit is the router swap; rescueToken can't move HYPE or $STAKES
+        // the only payable exit is the router swap; rescueToken can't move ETH or $STAKES
         _configure();
         vm.prank(owner);
         vm.expectRevert(StakesBuyback.InvalidParam.selector);

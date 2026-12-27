@@ -1,10 +1,11 @@
-# Posts ElyStakes' hourly prices on Elysium (contracts/keeper/run.ts), then pushes
+# Posts StakeInks' hourly prices on Ink (contracts/keeper/run.ts), then pushes
 # protocol fees to the buyback contract and buys + burns $STAKES (contracts/scripts/buyback.ts).
 #
 # Setup (GitHub → Settings → Secrets and variables → Actions):
-#   Secret   KEEPER_PRIVATE_KEY   private key of the keeper wallet (fund it with ~0.1 HYPE on Elysium)
-#   Secret   RPC_URL              optional private RPC (e.g. Alchemy) — more reliable than the public one
-#   Variable CHAIN_ID             optional; 99901 (Elysium mainnet, default)
+#   Secret   KEEPER_PRIVATE_KEY   private key of the NEW Ink keeper wallet (fund it with ~0.01 ETH on Ink)
+#   Secret   INK_RPC_URL          optional private Ink RPC (e.g. Alchemy) — more reliable than the public one
+#   Variable CHAIN_ID             optional; 57073 (Ink mainnet, default)
+# The old RPC_URL secret (Ink) is no longer read; it can be deleted.
 #
 # Schedules only run on the default branch (main). GitHub often starts them a few
 # minutes late; that's fine — the keeper back-fills any hour still within the 6h deadline.
@@ -49,8 +50,8 @@ jobs:
         run: node keeper/run.ts
         env:
           KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
-          RPC_URL: ${{ secrets.RPC_URL }}
-          CHAIN_ID: ${{ vars.CHAIN_ID || '99901' }}
+          RPC_URL: ${{ secrets.INK_RPC_URL }}
+          CHAIN_ID: ${{ vars.CHAIN_ID || '57073' }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
 
       # Runs even if some prices were missing. Does nothing until $STAKES + a DEX are set.
@@ -61,5 +62,5 @@ jobs:
         run: node scripts/buyback.ts
         env:
           KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
-          RPC_URL: ${{ secrets.RPC_URL }}
-          CHAIN_ID: ${{ vars.CHAIN_ID || '99901' }}
+          RPC_URL: ${{ secrets.INK_RPC_URL }}
+          CHAIN_ID: ${{ vars.CHAIN_ID || '57073' }}

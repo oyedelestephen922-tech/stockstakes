@@ -1,30 +1,24 @@
-import { defineChain, stringToHex, hexToString, type Chain, type Hex } from "viem";
-import { hardhat } from "viem/chains";
+import { stringToHex, hexToString, type Chain, type Hex } from "viem";
+import { hardhat, ink } from "viem/chains";
 import { deployments, type Deployment } from "./deployment";
 
 /**
- * Elysium — Kinetiq's Arbitrum Orbit L2 that settles to HyperEVM. Gas and stakes are in HYPE.
- * (Not the unrelated Vulcan Forged "Elysium" that viem ships under the same name.)
+ * Ink — Kraken's OP Stack L2 on Ethereum (chain 57073). Gas and stakes are in ETH.
+ * viem's built-in definition (public RPC, explorer.inkonchain.com, Multicall3).
  * Must match contracts/config/chains.ts.
  */
-export const elysium = defineChain({
-  id: 99901,
-  name: "Elysium",
-  nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 },
-  rpcUrls: { default: { http: ["https://rpc.elysium.kinetiq.xyz"] } },
-  blockExplorers: { default: { name: "Elysium Explorer", url: "https://elysium.kinetiq.xyz/explorer" } },
-});
+export { ink };
 
 /**
- * Which chain the site talks to. Defaults to Elysium mainnet (99901); set
+ * Which chain the site talks to. Defaults to Ink mainnet (57073); set
  * NEXT_PUBLIC_CHAIN_ID=31337 for a local node.
  * Contract addresses come from lib/web3/deployment.ts, written by the deploy script.
  */
-const chains: Record<number, Chain> = { 99901: elysium, 31337: hardhat };
+const chains: Record<number, Chain> = { 57073: ink, 31337: hardhat };
 
-export const targetChainId = Number(process.env.NEXT_PUBLIC_CHAIN_ID || 99901);
-export const targetChain: Chain = chains[targetChainId] ?? elysium;
-/** Symbol of the coin people stake and are paid in ("HYPE" on Elysium). */
+export const targetChainId = Number(process.env.NEXT_PUBLIC_CHAIN_ID || 57073);
+export const targetChain: Chain = chains[targetChainId] ?? ink;
+/** Symbol of the coin people stake and are paid in ("ETH" on Ink). */
 export const COIN = targetChain.nativeCurrency.symbol;
 export const deployment: Deployment | null = deployments[targetChainId] ?? null;
 export const rpcUrl = process.env.NEXT_PUBLIC_RPC_URL || targetChain.rpcUrls.default.http[0];

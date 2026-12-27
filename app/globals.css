@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------
-   ElyStakes design tokens
+   StakeInks design tokens
    Light values on :root, dark values on .dark (dark is the default).
 ------------------------------------------------------------------- */
 :root {

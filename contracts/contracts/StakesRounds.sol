@@ -11,7 +11,7 @@ import {IPriceOracle} from "./interfaces/IPriceOracle.sol";
  * @notice Hourly calibration rounds. During hour H players enter round H+1:
  *         "will this market finish higher at (H+2):00 than at (H+1):00?"
  *         Each player names a YES probability and stakes the chain's native
- *         coin (HYPE on Elysium).
+ *         coin (ETH on Ink).
  *
  * Payout: the pool is split in proportion to stake × Brier score, where
  * score = 1 − (p − outcome)². Better-calibrated calls take a larger share.

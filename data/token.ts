@@ -7,16 +7,16 @@ import type { TokenInfo } from "@/lib/types";
  */
 export const token: TokenInfo = {
   symbol: "$STAKES",
-  name: "ElyStakes",
+  name: "StakeInks",
   contractAddress: null,
   chain: null,
-  description: "$STAKES is the native token of ElyStakes. 100% of protocol fees buy it back and burn it.",
+  description: "$STAKES is the native token of StakeInks. 100% of protocol fees buy it back and burn it.",
 };
 
 export const tokenPillars = [
   {
     title: "Ecosystem",
-    body: "The native asset of ElyStakes, tied to the platform as it grows.",
+    body: "The native asset of StakeInks, tied to the platform as it grows.",
   },
   {
     title: "Buyback & burn",

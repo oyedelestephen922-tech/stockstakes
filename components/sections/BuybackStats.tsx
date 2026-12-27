@@ -75,7 +75,7 @@ export function BuybackStats() {
       </div>
       <p className="mt-3 text-[12px] leading-relaxed text-muted">
         {stats && !stats.live
-          ? `Every fee lands here. Buybacks start once $STAKES trades on an Elysium DEX.`
+          ? `Every fee lands here. Buybacks start once $STAKES trades on an Ink DEX.`
           : `Every fee lands here and is spent buying $STAKES, which goes straight to the dead address.`}
       </p>
     </div>
