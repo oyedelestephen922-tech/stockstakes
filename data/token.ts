@@ -8,8 +8,8 @@ import type { TokenInfo } from "@/lib/types";
 export const token: TokenInfo = {
   symbol: "$STAKES",
   name: "StakeInks",
-  contractAddress: null,
-  chain: null,
+  contractAddress: "0x9E572437DaD312dE89313eAb92eB53aaD68430C8",
+  chain: "Ink",
   description: "$STAKES is the native token of StakeInks. 100% of protocol fees buy it back and burn it.",
 };
 
