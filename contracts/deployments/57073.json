@@ -1,0 +1,73 @@
+{
+  "chainId": 57073,
+  "network": "ink",
+  "deployer": "0x847E6F56402fB3ff4aCddf9dFb0dA196B82F3aeD",
+  "owner": "0x847E6F56402fB3ff4aCddf9dFb0dA196B82F3aeD",
+  "keeper": "0xE1352327eE2525Fab20142F8af27408daF31543f",
+  "guardian": "0x847E6F56402fB3ff4aCddf9dFb0dA196B82F3aeD",
+  "params": {
+    "challengeWindowSeconds": 3600,
+    "postDeadlineSeconds": 21600,
+    "maxDeviationBps": 300,
+    "maxFeedAgeSeconds": 93600,
+    "feeBps": 300,
+    "entryCutoffSeconds": 60,
+    "minStakeEth": "0.001",
+    "maxStakeEth": "0.1",
+    "maxPerBuybackEth": "0.5",
+    "buybackSlippageBps": 300
+  },
+  "StakesBuyback": {
+    "constructorArgs": [
+      "0x847E6F56402fB3ff4aCddf9dFb0dA196B82F3aeD",
+      "0xE1352327eE2525Fab20142F8af27408daF31543f",
+      {
+        "$bigint": "500000000000000000"
+      }
+    ],
+    "address": "0x8b601878dd58cd8da24d55b06b744b1be579f47a",
+    "block": 64949487
+  },
+  "StakesAirdrop": {
+    "constructorArgs": [
+      "0x847E6F56402fB3ff4aCddf9dFb0dA196B82F3aeD"
+    ],
+    "address": "0xca5fafecd1b4efca3114aad1672f95025f02ecf6",
+    "block": 64949490
+  },
+  "StakesOracle": {
+    "constructorArgs": [
+      "0x847E6F56402fB3ff4aCddf9dFb0dA196B82F3aeD",
+      "0xE1352327eE2525Fab20142F8af27408daF31543f",
+      "0x847E6F56402fB3ff4aCddf9dFb0dA196B82F3aeD",
+      {
+        "$bigint": "3600"
+      },
+      {
+        "$bigint": "21600"
+      },
+      300,
+      93600
+    ],
+    "address": "0x30ebb2aadaa63592792da0e139113eea614bdc8c",
+    "block": 64949493
+  },
+  "StakesRounds": {
+    "constructorArgs": [
+      "0x847E6F56402fB3ff4aCddf9dFb0dA196B82F3aeD",
+      "0x30ebb2aadaa63592792da0e139113eea614bdc8c",
+      "0x8b601878dd58cd8da24d55b06b744b1be579f47a",
+      300,
+      60,
+      {
+        "$bigint": "1000000000000000"
+      },
+      {
+        "$bigint": "100000000000000000"
+      }
+    ],
+    "address": "0x14f73c5769c8671203d491ee8fa7dacbe90464eb",
+    "block": 64949497
+  },
+  "updatedAt": "2026-12-28T08:52:10.055Z"
+}

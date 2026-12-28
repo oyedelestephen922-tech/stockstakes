@@ -14,4 +14,12 @@ export interface Deployment {
 }
 
 export const deployments: Record<number, Deployment> = {
+  57073: {
+    chainId: 57073,
+    stakesRounds: "0x14f73c5769c8671203d491ee8fa7dacbe90464eb",
+    stakesOracle: "0x30ebb2aadaa63592792da0e139113eea614bdc8c",
+    stakesBuyback: "0x8b601878dd58cd8da24d55b06b744b1be579f47a",
+    stakesAirdrop: "0xca5fafecd1b4efca3114aad1672f95025f02ecf6",
+    deployBlock: 64949497,
+  },
 };
