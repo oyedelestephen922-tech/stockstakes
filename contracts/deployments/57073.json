@@ -26,14 +26,16 @@
       }
     ],
     "address": "0x8b601878dd58cd8da24d55b06b744b1be579f47a",
-    "block": 64949487
+    "block": 64949487,
+    "verified": true
   },
   "StakesAirdrop": {
     "constructorArgs": [
       "0x847E6F56402fB3ff4aCddf9dFb0dA196B82F3aeD"
     ],
     "address": "0xca5fafecd1b4efca3114aad1672f95025f02ecf6",
-    "block": 64949490
+    "block": 64949490,
+    "verified": true
   },
   "StakesOracle": {
     "constructorArgs": [
@@ -50,7 +52,8 @@
       93600
     ],
     "address": "0x30ebb2aadaa63592792da0e139113eea614bdc8c",
-    "block": 64949493
+    "block": 64949493,
+    "verified": true
   },
   "StakesRounds": {
     "constructorArgs": [
@@ -67,7 +70,8 @@
       }
     ],
     "address": "0x14f73c5769c8671203d491ee8fa7dacbe90464eb",
-    "block": 64949497
+    "block": 64949497,
+    "verified": true
   },
   "updatedAt": "2026-12-28T08:52:10.055Z"
 }
