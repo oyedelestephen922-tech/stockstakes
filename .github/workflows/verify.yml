@@ -1,0 +1,38 @@
+# Verifies the deployed contracts on the Ink explorer and checks their wiring.
+# Needs no secrets: verification only uploads source code, and the RPC is read-only.
+name: Verify contracts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: contracts/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify
+        env:
+          INK_RPC_URL: ${{ secrets.INK_RPC_URL }}
+        run: |
+          # Hardhat's network config wants a key; a throwaway one is used and never signs anything.
+          export DEPLOYER_PRIVATE_KEY=0x$(openssl rand -hex 32)
+          npx hardhat run --build-profile production scripts/verify.ts --network ink
+      - name: Save verified status
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add deployments/57073.json
+          git diff --cached --quiet || (git commit -m "Record verified contracts on Ink" && git push)
