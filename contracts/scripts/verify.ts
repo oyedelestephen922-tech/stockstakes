@@ -52,23 +52,31 @@ for (const m of boardMarkets) if (await rounds.read.listed([m.key])) listedCount
 check(listedCount === boardMarkets.length, `${listedCount}/${boardMarkets.length} markets listed`);
 
 console.log("2/2 Explorer verification");
+const providers = (process.env.VERIFY_PROVIDERS || "blockscout,sourcify").split(",") as ("blockscout" | "sourcify" | "etherscan")[];
 for (const n of names) {
-  try {
-    await verifyContract(
-      { address: addr(n), constructorArgs: state[n].constructorArgs, contract: `contracts/${n}.sol:${n}`, provider: "blockscout" },
-      hre,
-    );
-    state[n].verified = true;
-    console.log(`  ✓ ${n} verified`);
-  } catch (err) {
-    const msg = (err as Error).message;
-    if (/already verified/i.test(msg)) {
+  const errors: string[] = [];
+  for (const provider of providers) {
+    try {
+      await verifyContract(
+        { address: addr(n), constructorArgs: state[n].constructorArgs, contract: `contracts/${n}.sol:${n}`, provider },
+        hre,
+      );
       state[n].verified = true;
-      console.log(`  ✓ ${n} already verified`);
-    } else {
-      problems++;
-      console.log(`  ✗ ${n} not verified: ${msg.split("\n").slice(0, 3).join(" | ")}`);
+      console.log(`  ✓ ${n} verified (${provider})`);
+      break;
+    } catch (err) {
+      const msg = (err as Error).message;
+      if (/already (been )?verified/i.test(msg)) {
+        state[n].verified = true;
+        console.log(`  ✓ ${n} already verified (${provider})`);
+        break;
+      }
+      errors.push(`${provider}: ${msg.split("\n").slice(0, 2).join(" | ")}`);
     }
+  }
+  if (!state[n].verified) {
+    problems++;
+    console.log(`  ✗ ${n} not verified:\n      ${errors.join("\n      ")}`);
   }
 }
 writeFileSync(file, toJson(state) + "\n");

@@ -22,6 +22,12 @@ jobs:
           cache: npm
           cache-dependency-path: contracts/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Explorer reachability (diagnostic)
+        continue-on-error: true
+        run: |
+          for u in "https://explorer.inkonchain.com/api?module=block&action=eth_block_number" "https://explorer.inkonchain.com/api/v2/stats" "https://sourcify.dev/server/chains"; do
+            echo "== $u"; curl -s -o /tmp/b -w "%{http_code}\n" -A "Mozilla/5.0" "$u"; head -c 300 /tmp/b; echo
+          done
       - name: Verify
         env:
           INK_RPC_URL: ${{ secrets.INK_RPC_URL }}
